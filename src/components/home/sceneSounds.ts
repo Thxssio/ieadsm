@@ -1,10 +1,23 @@
 import type { SceneName } from "./lightEngine";
 
 /**
+ * No iPhone, a chave de silencioso cala o Web Audio, a não ser que a página se
+ * declare como reprodução de mídia (Safari recente; outros navegadores ignoram).
+ * Com o som do site desligado, volta ao padrão.
+ */
+function setMediaPlayback(isOn: boolean) {
+  const { audioSession } = navigator as Navigator & {
+    audioSession?: { type: string };
+  };
+  if (audioSession) audioSession.type = isOn ? "playback" : "auto";
+}
+
+/**
  * Efeitos sonoros da home, gerados na hora com Web Audio (nenhum arquivo é
  * baixado). O navegador pode segurar o som até o primeiro clique, toque ou tecla.
  */
 export function createSceneSounds() {
+  setMediaPlayback(true);
   const ctx = new AudioContext();
   const master = ctx.createGain();
   master.gain.value = 0.55;
@@ -194,9 +207,18 @@ export function createSceneSounds() {
       sweep(900, 200, 0, 0.01, 0.35, 0.1);
     },
     isRunning: () => ctx.state === "running",
-    resume: () => ctx.resume(),
-    suspend: () => ctx.suspend(),
-    close: () => ctx.close(),
+    resume: () => {
+      setMediaPlayback(true);
+      return ctx.resume();
+    },
+    suspend: () => {
+      setMediaPlayback(false);
+      return ctx.suspend();
+    },
+    close: () => {
+      setMediaPlayback(false);
+      return ctx.close();
+    },
   };
 }
 
