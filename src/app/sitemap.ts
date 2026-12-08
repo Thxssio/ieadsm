@@ -4,6 +4,11 @@ import { SITE_URL } from "@/lib/seo";
 const PUBLIC_PATHS = [
   "",
   "/institucional",
+  "/institucional/historia",
+  "/institucional/diretoria",
+  "/institucional/assessorias",
+  "/congregacoes",
+  "/cultos",
   "/ministerios",
   "/eventos",
   "/contato",

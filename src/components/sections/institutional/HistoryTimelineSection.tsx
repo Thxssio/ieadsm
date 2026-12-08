@@ -139,9 +139,9 @@ export default function HistoryTimelineSection() {
             <span>Legado</span>
           </div>
 
-          <h2 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
             {settings.institutionalHistoryTitle}
-          </h2>
+          </h1>
 
           {parsedHistory?.introTitle ? (
             <p className="mt-3 text-xs sm:text-sm uppercase tracking-wider text-slate-500">
@@ -166,9 +166,9 @@ export default function HistoryTimelineSection() {
                     <ScrollText size={18} />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-lg md:text-xl font-bold text-slate-900">
+                    <h2 className="text-lg md:text-xl font-bold text-slate-900">
                       Nossa caminhada
-                    </h3>
+                    </h2>
                     <p className="mt-1 text-sm text-slate-600">
                       Leitura em seções — uma narrativa detalhada da nossa história.
                     </p>
@@ -191,9 +191,9 @@ export default function HistoryTimelineSection() {
                       <Landmark size={18} />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-lg md:text-xl font-bold text-slate-900">
+                      <h2 className="text-lg md:text-xl font-bold text-slate-900">
                         {section.title}
-                      </h3>
+                      </h2>
                       <div className="mt-3 h-px w-full bg-slate-200/70" />
                     </div>
                   </div>
@@ -220,9 +220,9 @@ export default function HistoryTimelineSection() {
                     Marco de fé
                   </span>
 
-                  <h4 className="mt-3 text-2xl md:text-3xl font-extrabold tracking-tight">
+                  <h2 className="mt-3 text-2xl md:text-3xl font-extrabold tracking-tight">
                     {parsedHistory.ebenezer.title}
-                  </h4>
+                  </h2>
 
                   <div className="mt-4 space-y-3 text-sm md:text-base leading-relaxed text-white/90">
                     {parsedHistory.ebenezer.paragraphs.map((paragraph, index) => (
@@ -305,9 +305,9 @@ export default function HistoryTimelineSection() {
                     <Milestone size={14} />
                     Marco de fé
                   </span>
-                  <h4 className="mt-3 text-2xl md:text-3xl font-extrabold tracking-tight">
+                  <h2 className="mt-3 text-2xl md:text-3xl font-extrabold tracking-tight">
                     Ebenezer
-                  </h4>
+                  </h2>
                   <p className="mt-2 text-sm md:text-base text-white/90">
                     Até aqui nos ajudou o Senhor
                   </p>
@@ -353,7 +353,7 @@ function TimelineCard({
         </span>
       </div>
 
-      <h3 className="mt-4 text-xl font-bold text-slate-900">{title}</h3>
+      <h2 className="mt-4 text-xl font-bold text-slate-900">{title}</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
     </article>
   );

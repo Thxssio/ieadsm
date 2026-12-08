@@ -111,9 +111,9 @@ export default function PresidencyAdvisorySection() {
             <span>Organização</span>
           </div>
 
-          <h2 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
             {title}
-          </h2>
+          </h1>
           <p className="mt-3 text-sm md:text-base text-slate-600">
             Estrutura, equipes e atribuições organizadas por seção e área.
           </p>

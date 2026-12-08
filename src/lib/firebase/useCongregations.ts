@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, query } from "firebase/firestore";
+import { useInitialContent } from "@/components/providers/InitialContent";
 import { db } from "@/lib/firebase/client";
 
 export type Congregation = {
@@ -26,7 +27,8 @@ export type Congregation = {
 type CongregationDoc = Omit<Congregation, "id">;
 
 export function useCongregations() {
-  const [items, setItems] = useState<Congregation[]>([]);
+  const initial = useInitialContent().congregations;
+  const [items, setItems] = useState<Congregation[]>(initial ?? []);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

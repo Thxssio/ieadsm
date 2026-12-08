@@ -164,7 +164,7 @@ Corria o ano de 1927. Quando o missionário Gustav Nordlund, sua esposa e seu fi
 
 O PRIMEIRO BATISMO - SM
 
-O primeiro batismo (onze {11} de novembro {11} de mil novecentos e vinte e oito {1928}, foi realizado em uma sanga aos fundos da propriedade da irmã Guiomar Barcellos. Entre os primeiros crentes estão os irmãos Osmilda Pires, Rosa Pires, Maria José Pereira Soares, e outros.
+O primeiro batismo, em 11 de novembro de 1928, foi realizado em uma sanga aos fundos da propriedade da irmã Guiomar Barcellos. Entre os primeiros crentes estão os irmãos Osmilda Pires, Rosa Pires, Maria José Pereira Soares, e outros.
 
 LEONARDO GONÇALVES
 

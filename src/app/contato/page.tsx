@@ -231,7 +231,7 @@ export default function ContactPage() {
                 <div className="p-4 bg-slate-50 border-t border-slate-200 text-center text-sm text-slate-500">
                   <p>Venha nos visitar em nossa Sede ou Congregações.</p>
                   <Link
-                    href="/institucional?tab=sectors"
+                    href="/congregacoes"
                     className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 transition"
                   >
                     Ver Setores e Congregações

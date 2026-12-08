@@ -8,6 +8,8 @@ import DepartmentsSection from "@/components/sections/DepartmentsSection";
 import NewsSection from "@/components/sections/NewsSection";
 import EventsSection from "@/components/sections/EventsSection";
 import MapSection from "@/components/sections/MapSection";
+import { InitialContent } from "@/components/providers/InitialContent";
+import { getDepartments } from "@/lib/firebase/publicContent";
 import { seedSiteSettings } from "@/data/siteContent";
 import {
   pageMetadata,
@@ -61,7 +63,8 @@ const structuredData = {
   ],
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const departments = await getDepartments();
   return (
     <main className="text-white">
       <SmoothScroll />
@@ -73,10 +76,12 @@ export default function HomePage() {
         }}
       />
       <HeroSection />
-      <StorySection />
-      <VerseSection />
-      <ServiceTimesSection />
-      <DepartmentsSection />
+      <InitialContent departments={departments}>
+        <StorySection />
+        <VerseSection />
+        <ServiceTimesSection />
+        <DepartmentsSection />
+      </InitialContent>
       <NewsSection />
       <EventsSection />
       <span

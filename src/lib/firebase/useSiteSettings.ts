@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
+import { useInitialContent } from "@/components/providers/InitialContent";
 import { db } from "@/lib/firebase/client";
 import {
   defaultSiteSettings,
@@ -10,12 +11,15 @@ import {
 } from "@/data/siteContent";
 
 export function useSiteSettings() {
-  const [settings, setSettings] = useState<SiteSettings>(seedSiteSettings);
+  const initial = useInitialContent().settings;
+  const [settings, setSettings] = useState<SiteSettings>({
+    ...seedSiteSettings,
+    ...initial,
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!db) {
-      setSettings(seedSiteSettings);
       setLoading(false);
       return;
     }

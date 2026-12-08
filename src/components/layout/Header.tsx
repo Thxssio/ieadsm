@@ -1,24 +1,48 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { LayoutDashboard, LogIn, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, X } from "lucide-react";
 import { LOGO_HORIZONTAL_BLACK, LOGO_HORIZONTAL_WHITE } from "@/data/site";
 import { useAuth } from "@/components/providers/AuthProvider";
 import LoginModal from "@/components/ui/LoginModal";
 
+const institutionalLinks = [
+  { label: "Palavra do Presidente", href: "/institucional" },
+  { label: "Nossa História", href: "/institucional/historia" },
+  { label: "Diretoria", href: "/institucional/diretoria" },
+  { label: "Congregações", href: "/congregacoes" },
+];
 const sectionLinks = [
+  { label: "Cultos", href: "/cultos" },
   { label: "Ministérios", href: "/ministerios" },
   { label: "Notícias", href: "/#noticias" },
   { label: "Eventos", href: "/eventos" },
   { label: "Contato", href: "/contato" },
 ];
 
-export default function Header() {
+/**
+ * Abre o login quando a URL traz ?login. Fica separado porque ler a URL tira o
+ * componente do HTML inicial, e o menu precisa estar nele para os buscadores.
+ */
+function LoginFromUrl({ onLogin }: { onLogin: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (!searchParams?.get("login")) return;
+    onLogin();
+    router.replace(pathname || "/", { scroll: false });
+  }, [searchParams, router, pathname, onLogin]);
+
+  return null;
+}
+
+export default function Header() {
+  const pathname = usePathname() || "";
+  const router = useRouter();
   const headerRef = useRef<HTMLElement | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -27,7 +51,8 @@ export default function Header() {
   const { isAuthenticated, logout } = useAuth();
 
   const isHome = pathname === "/";
-  const isInstitutional = pathname === "/institucional";
+  const isInstitutional =
+    pathname.startsWith("/institucional") || pathname === "/congregacoes";
   // A home é escura do início ao fim: o cabeçalho nunca fica branco nela.
   const isSolid = !isHome;
 
@@ -77,13 +102,10 @@ export default function Header() {
     };
   }, []);
 
-  useEffect(() => {
-    const loginParam = searchParams?.get("login");
-    if (!loginParam) return;
+  const openLogin = useCallback(() => {
     setIsLoginOpen(true);
     setIsMenuOpen(false);
-    router.replace(pathname || "/", { scroll: false });
-  }, [searchParams, router, pathname]);
+  }, []);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -163,17 +185,45 @@ export default function Header() {
               ></span>
             </Link>
 
-            <Link
-              href="/institucional"
-              className={`${baseLinkClasses} ${linkTone} ${
-                isInstitutional ? "text-blue-700 bg-blue-50" : ""
-              }`}
-            >
-              <span className="relative z-10">Institucional</span>
-              <span
-                className={`pointer-events-none absolute inset-0 ${hoverBg} opacity-0 group-hover:opacity-100 rounded-full transition-opacity duration-300`}
-              ></span>
-            </Link>
+            {/* Só com CSS, para os links já estarem no HTML. */}
+            <div className="group/menu relative">
+              <Link
+                href="/institucional"
+                className={`${baseLinkClasses} block ${linkTone} ${
+                  isInstitutional ? "text-blue-700 bg-blue-50" : ""
+                }`}
+              >
+                <span className="relative z-10 flex items-center gap-1">
+                  Institucional
+                  <ChevronDown size={16} aria-hidden="true" />
+                </span>
+                <span
+                  className={`pointer-events-none absolute inset-0 ${hoverBg} opacity-0 group-hover:opacity-100 rounded-full transition-opacity duration-300`}
+                ></span>
+              </Link>
+              <div className="invisible absolute left-0 top-full pt-3 opacity-0 transition-[opacity,visibility] duration-200 group-focus-within/menu:visible group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:opacity-100">
+                <ul
+                  className={`w-60 rounded-2xl border p-2 shadow-xl ${
+                    isSolid
+                      ? "border-slate-100 bg-white"
+                      : "border-white/15 bg-night"
+                  }`}
+                >
+                  {institutionalLinks.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        // O foco manteria o menu aberto na página seguinte.
+                        onClick={(event) => event.currentTarget.blur()}
+                        className={`block rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${mobileLinkText} ${mobileLinkHover}`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
 
             {sectionLinks.map((item) => (
               <Link
@@ -300,6 +350,16 @@ export default function Header() {
             >
               Institucional
             </Link>
+            {institutionalLinks.slice(1).map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setIsMenuOpen(false)}
+                className={`block w-full rounded-xl py-2.5 pl-8 pr-4 text-left text-base font-semibold transition-colors ${mobileLinkText} ${mobileLinkHover}`}
+              >
+                {item.label}
+              </Link>
+            ))}
             {[...sectionLinks, { label: "Contribua", href: "/contribua" }].map(
               (item) => (
                 <Link
@@ -375,6 +435,9 @@ export default function Header() {
         </div>
       )}
 
+      <Suspense fallback={null}>
+        <LoginFromUrl onLogin={openLogin} />
+      </Suspense>
       <LoginModal
         open={isLoginOpen}
         onClose={() => setIsLoginOpen(false)}

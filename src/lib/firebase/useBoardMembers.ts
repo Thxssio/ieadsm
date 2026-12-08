@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { useInitialContent } from "@/components/providers/InitialContent";
 import { db } from "@/lib/firebase/client";
 import { boardMembers as defaultMembers, type BoardMember } from "@/data/site";
 
 type BoardMemberDoc = Omit<BoardMember, "id"> & { order?: number };
 
 export function useBoardMembers() {
-  const [items, setItems] = useState<BoardMember[]>(defaultMembers);
+  const initial = useInitialContent().boardMembers ?? defaultMembers;
+  const [items, setItems] = useState<BoardMember[]>(initial);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export function useBoardMembers() {
           id: doc.id,
           ...(doc.data() as BoardMemberDoc),
         }));
-        setItems(docs.length ? docs : defaultMembers);
+        setItems(docs.length ? docs : initial);
         setLoading(false);
       },
       () => setLoading(false)
