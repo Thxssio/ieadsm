@@ -209,7 +209,8 @@ export function createSceneSounds() {
     isRunning: () => ctx.state === "running",
     resume: () => {
       setMediaPlayback(true);
-      return ctx.resume();
+      // Sair da home fecha o áudio e rejeita a liberação que ainda esperava.
+      return ctx.resume().catch(() => {});
     },
     suspend: () => {
       setMediaPlayback(false);
