@@ -476,9 +476,9 @@ export default function EcclesiasticalBodySection() {
             <span>Corpo Eclesiástico</span>
           </div>
 
-          <h2 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
             Liderança Ministerial
-          </h2>
+          </h1>
 
           <p className="mt-3 text-sm md:text-base text-slate-600">
             Conheça os obreiros que servem e apoiam o crescimento espiritual da

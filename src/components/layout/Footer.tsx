@@ -10,6 +10,10 @@ import { findNextService, type NextService } from "@/lib/nextService";
 
 const LINKS = [
   { label: "Institucional", href: "/institucional" },
+  { label: "Nossa História", href: "/institucional/historia" },
+  { label: "Diretoria", href: "/institucional/diretoria" },
+  { label: "Congregações", href: "/congregacoes" },
+  { label: "Cultos", href: "/cultos" },
   { label: "Ministérios", href: "/ministerios" },
   { label: "Eventos", href: "/eventos" },
   { label: "Contato", href: "/contato" },
@@ -62,7 +66,7 @@ export default function Footer() {
       </div>
 
       <div className="relative px-4 py-10 sm:px-8 lg:max-w-[62%] lg:px-12 lg:py-12">
-        <div className="grid gap-8 sm:grid-cols-[1.2fr_1fr] lg:gap-12">
+        <div className="grid gap-8 sm:grid-cols-[1.2fr_1fr] xl:grid-cols-[1fr_1.4fr] lg:gap-12">
           <div>
             <img
               src={LOGO_HORIZONTAL_WHITE}
@@ -84,7 +88,7 @@ export default function Footer() {
             ) : null}
           </div>
           <nav aria-label="Rodapé">
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 xl:grid-cols-3">
               {LINKS.map(({ label, href }) => (
                 <li key={href}>
                   <Link

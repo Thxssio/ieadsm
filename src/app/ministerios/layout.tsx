@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { InitialContent } from "@/components/providers/InitialContent";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import { getDepartments } from "@/lib/firebase/publicContent";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -8,6 +11,15 @@ export const metadata = pageMetadata({
   path: "/ministerios",
 });
 
-export default function MinistriesLayout({ children }: { children: ReactNode }) {
-  return children;
+export default async function MinistriesLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <InitialContent departments={await getDepartments()}>
+      <BreadcrumbSchema items={[["Ministérios", "/ministerios"]]} />
+      {children}
+    </InitialContent>
+  );
 }

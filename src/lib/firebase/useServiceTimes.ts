@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { useInitialContent } from "@/components/providers/InitialContent";
 import { db } from "@/lib/firebase/client";
 import { serviceTimes as defaultTimes, type ServiceTime } from "@/data/site";
 
 type ServiceTimeDoc = Omit<ServiceTime, "id"> & { order?: number };
 
 export function useServiceTimes() {
-  const [times, setTimes] = useState<ServiceTime[]>(defaultTimes);
+  const initial = useInitialContent().times ?? defaultTimes;
+  const [times, setTimes] = useState<ServiceTime[]>(initial);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export function useServiceTimes() {
           id: index + 1,
           ...(doc.data() as ServiceTimeDoc),
         }));
-        setTimes(docs.length ? docs : defaultTimes);
+        setTimes(docs.length ? docs : initial);
         setLoading(false);
       },
       () => setLoading(false)

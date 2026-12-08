@@ -20,9 +20,9 @@ export default function BoardSection() {
             <span>Administração</span>
           </div>
 
-          <h2 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
             {settings.institutionalBoardTitle}
-          </h2>
+          </h1>
 
           <p className="mt-3 text-sm md:text-base text-slate-600">
             Liderança responsável pela organização e direção institucional.
@@ -51,9 +51,9 @@ export default function BoardSection() {
                   />
                 </div>
 
-                <h4 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-slate-900">
                   {member.name}
-                </h4>
+                </h2>
 
                 <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-blue-600">
                   {member.role}

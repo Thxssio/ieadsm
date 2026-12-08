@@ -37,7 +37,7 @@ export default function MapSection() {
           </Magnetic>
           <Magnetic>
             <Link
-              href="/institucional?tab=sectors"
+              href="/congregacoes"
               className="block rounded-full border border-white/30 bg-night/30 px-7 py-3.5 font-bold backdrop-blur-sm transition-colors hover:border-white hover:bg-white/10"
             >
               Setores e Congregações

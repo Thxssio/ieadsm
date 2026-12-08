@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { useInitialContent } from "@/components/providers/InitialContent";
 import { db } from "@/lib/firebase/client";
 import { departments as defaultDepartments, type Department } from "@/data/site";
 
 type DepartmentDoc = Omit<Department, "id"> & { order?: number };
 
 export function useDepartments() {
-  const [items, setItems] = useState<Department[]>(defaultDepartments);
+  const initial = useInitialContent().departments ?? defaultDepartments;
+  const [items, setItems] = useState<Department[]>(initial);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,7 +26,7 @@ export function useDepartments() {
           id: doc.id,
           ...(doc.data() as DepartmentDoc),
         }));
-        setItems(docs.length ? docs : defaultDepartments);
+        setItems(docs.length ? docs : initial);
         setLoading(false);
       },
       () => setLoading(false)

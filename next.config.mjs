@@ -9,7 +9,21 @@ const nextConfig = {
     "https://www.adsantamariars.com.br",
   ],
   async redirects() {
+    // As abas de /institucional viraram páginas.
+    const tabs = {
+      history: "/institucional/historia",
+      board: "/institucional/diretoria",
+      advisory: "/institucional/assessorias",
+      ecclesiastical: "/institucional/corpo-eclesiastico",
+      sectors: "/congregacoes",
+    };
     return [
+      ...Object.entries(tabs).map(([tab, destination]) => ({
+        source: "/institucional",
+        has: [{ type: "query", key: "tab", value: tab }],
+        destination,
+        permanent: true,
+      })),
       {
         source: "/:path*",
         has: [

@@ -2,8 +2,13 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Archivo, Cormorant_Garamond, Manrope } from "next/font/google";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { InitialContent } from "@/components/providers/InitialContent";
 import { ENTRANCE_SCRIPT } from "@/components/home/entrance";
 import Shell from "@/components/layout/Shell";
+import {
+  getCommonSettings,
+  getServiceTimes,
+} from "@/lib/firebase/publicContent";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -45,7 +50,15 @@ export const viewport: Viewport = {
   themeColor: "#001d47",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [settings, times] = await Promise.all([
+    getCommonSettings(),
+    getServiceTimes(),
+  ]);
   return (
     <html lang="pt-BR" className="h-full" suppressHydrationWarning>
       <body
@@ -53,7 +66,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       >
         <script dangerouslySetInnerHTML={{ __html: ENTRANCE_SCRIPT }} />
         <AuthProvider>
-          <Shell>{children}</Shell>
+          <InitialContent settings={settings} times={times}>
+            <Shell>{children}</Shell>
+          </InitialContent>
         </AuthProvider>
       </body>
     </html>

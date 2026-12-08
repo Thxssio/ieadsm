@@ -66,7 +66,7 @@ export default function HeroSection() {
         >
           <span className="block font-light! text-blue-100">
             <Letters text={line} />
-          </span>
+          </span>{" "}
           <span className="block">
             <Letters text={highlight} start={line.length} />
           </span>
@@ -94,7 +94,7 @@ export default function HeroSection() {
             </Magnetic>
             <Magnetic className="flex-1 basis-40 md:flex-none">
               <Link
-                href="/institucional"
+                href="/institucional/historia"
                 className="block whitespace-nowrap rounded-full border border-white/40 bg-night/30 px-3 py-4 text-center text-[0.9375rem] font-bold backdrop-blur-sm transition-colors hover:border-white hover:bg-white/10 md:px-7 md:py-3.5 md:text-base"
               >
                 Nossa História

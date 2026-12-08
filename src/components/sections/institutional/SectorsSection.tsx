@@ -10,8 +10,6 @@ import {
 import {
   Sparkles,
   Layers,
-  MapPin,
-  Building2,
   Hash,
   MapPinned,
 } from "lucide-react";
@@ -119,6 +117,10 @@ function ImageWithSkeleton({
         }`}
       />
       <img
+        // A imagem do HTML inicial pode carregar antes do React: sem onLoad.
+        ref={(image) => {
+          if (image?.complete) setLoaded(true);
+        }}
         src={src}
         alt={alt}
         loading={loading}
@@ -225,9 +227,9 @@ export default function SectorsSection() {
             <span>Organização</span>
           </div>
 
-          <h2 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
             {title}
-          </h2>
+          </h1>
 
           <p className="mt-3 text-sm md:text-base text-slate-600">
             Setores organizados por região e congregações vinculadas.
@@ -267,9 +269,9 @@ export default function SectorsSection() {
                         </span>
                       </div>
 
-                      <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">
+                      <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900">
                         {name}
-                      </h3>
+                      </h2>
 
                       <p className="mt-1 text-sm text-slate-600">
                         {countText}
@@ -305,7 +307,7 @@ export default function SectorsSection() {
                           key={congregation.id}
                           onClick={() => setActiveCongregation(congregation)}
                           aria-label={`Ver detalhes de ${congregation.name}`}
-                          className="group relative w-full text-left rounded-2xl border border-slate-200/70 bg-white/80 p-4 shadow-sm backdrop-blur transition hover:shadow-md"
+                          className="group relative flex w-full flex-col justify-start text-left rounded-2xl border border-slate-200/70 bg-white/80 p-4 shadow-sm backdrop-blur transition hover:shadow-md"
                         >
                           {/* mini top bar */}
                           <div className="absolute inset-x-0 top-0 h-0.5 rounded-t-2xl bg-gradient-to-r from-blue-600/70 via-indigo-600/70 to-blue-600/70" />
@@ -320,15 +322,9 @@ export default function SectorsSection() {
                             />
 
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-start justify-between gap-2">
-                                <h4 className="truncate text-[15px] font-bold text-slate-900">
-                                  {congregation.name}
-                                </h4>
-                                <span className="inline-flex items-center gap-1 rounded-full bg-slate-900/5 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
-                                  <Building2 size={12} />
-                                  Congregação
-                                </span>
-                              </div>
+                              <h3 className="text-base font-bold text-slate-900">
+                                {congregation.name}
+                              </h3>
 
                               {(address || congregation.neighborhood) && (
                                 <p className="mt-1 text-sm text-slate-600 break-words">
@@ -340,27 +336,24 @@ export default function SectorsSection() {
                               {cityLine && (
                                 <p className="mt-1 text-sm text-slate-600 break-words">
                                   {cityLine}
+                                  {congregation.cep
+                                    ? `, CEP ${congregation.cep}`
+                                    : ""}
                                 </p>
                               )}
-
-                              <div className="mt-3 flex flex-wrap items-center gap-2">
-                                {(address || cityLine) && (
-                                  <span className="inline-flex items-center gap-2 rounded-full bg-blue-600/10 px-3 py-1 text-[11px] font-semibold text-blue-700 max-w-full">
-                                    <MapPin size={12} />
-                                    <span className="inline-block max-w-[12rem] sm:max-w-[16rem] truncate">
-                                      {[address, cityLine].filter(Boolean).join(" — ")}
-                                    </span>
-                                  </span>
-                                )}
-
-                                {congregation.cep && (
-                                  <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
-                                    CEP: {congregation.cep}
-                                  </span>
-                                )}
-                              </div>
                             </div>
                           </div>
+
+                          {congregation.services ? (
+                            <div className="mt-4 border-t border-slate-100 pt-3 text-sm leading-relaxed text-slate-600">
+                              <p className="font-semibold text-slate-800">
+                                Cultos
+                              </p>
+                              {toList(congregation.services).map((line) => (
+                                <p key={line}>{line.replace(/\s*\|\s*/g, ", ")}</p>
+                              ))}
+                            </div>
+                          ) : null}
                         </button>
                       );
                     })}
