@@ -79,7 +79,7 @@ export default function ContactPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-blue-100">
-      <section className="relative pt-20 pb-16 lg:pt-32 lg:pb-24 overflow-hidden">
+      <section className="relative -mt-24 lg:-mt-30 pt-28 pb-12 lg:pt-36 lg:pb-16 overflow-hidden">
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-blue-100 rounded-full blur-3xl opacity-50 pointer-events-none" />
         <div className="absolute top-1/2 -left-24 w-72 h-72 bg-emerald-50 rounded-full blur-3xl opacity-50 pointer-events-none" />

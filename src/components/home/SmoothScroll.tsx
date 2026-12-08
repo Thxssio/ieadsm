@@ -1,0 +1,117 @@
+"use client";
+
+import { useEffect } from "react";
+import Lenis from "lenis";
+
+// Tempo sem atividade até a página seguir sozinha. Fora da capa é maior, para
+// não atropelar quem está lendo.
+const IDLE_ON_HERO_MS = 6_000;
+const IDLE_READING_MS = 20_000;
+// Telas por segundo durante a demonstração.
+const SPEED = 0.34;
+const RAMP_SECONDS = 1.5;
+
+/**
+ * Rolagem com inércia e modo demonstração da home: sem atividade, a página se
+ * apresenta sozinha e, no fim, volta ao começo. Rolar, tocar, clicar ou usar o
+ * teclado devolve o controle na hora. Com movimento reduzido, nada é ligado.
+ */
+export default function SmoothScroll() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lenis = new Lenis({
+      autoRaf: true,
+      lerp: 0.09,
+      allowNestedScroll: true,
+    });
+    let frame = 0;
+    let timer = 0;
+    let position = 0;
+
+    const waitForIdle = () => {
+      clearTimeout(timer);
+      const isOnHero = window.scrollY < window.innerHeight * 0.4;
+      timer = window.setTimeout(
+        play,
+        isOnHero ? IDLE_ON_HERO_MS : IDLE_READING_MS
+      );
+    };
+
+    const pause = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      waitForIdle();
+    };
+
+    const play = () => {
+      // Não interrompe menu ou janela aberta, campo em uso nem o mapa.
+      const active = document.activeElement;
+      const isBusy =
+        document.hidden ||
+        [
+          ...document.querySelectorAll(
+            '[role="dialog"], header [aria-expanded="true"]'
+          ),
+          // O widget do Instagram mantém uma janela invisível na página.
+        ].some((el) =>
+          el.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          })
+        ) ||
+        active?.matches("input, textarea, select, iframe");
+      if (isBusy) {
+        waitForIdle();
+        return;
+      }
+      if (lenis.scroll >= lenis.limit - 10) {
+        lenis.scrollTo(0, { immediate: true });
+        waitForIdle();
+        return;
+      }
+      position = lenis.scroll;
+      let last = 0;
+      let elapsed = 0;
+      const step = (stamp: number) => {
+        const delta = last ? Math.min((stamp - last) / 1000, 0.05) : 0;
+        last = stamp;
+        elapsed += delta;
+        const ramp = Math.min(1, elapsed / RAMP_SECONDS);
+        position += delta * SPEED * window.innerHeight * ramp;
+        lenis.scrollTo(position, { immediate: true });
+        if (position >= lenis.limit) pause();
+        else frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    // Mexer o mouse mostra que há alguém lendo, mas não para a demonstração.
+    const onMouse = () => {
+      if (!frame) waitForIdle();
+    };
+    // A barra de rolagem não gera eventos de ponteiro: só o de rolagem.
+    const onScroll = () => {
+      if (!frame) waitForIdle();
+      else if (Math.abs(window.scrollY - position) > window.innerHeight / 4)
+        pause();
+    };
+    const controls = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const options = { passive: true, capture: true };
+    for (const name of controls) window.addEventListener(name, pause, options);
+    window.addEventListener("pointermove", onMouse, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    waitForIdle();
+
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      for (const name of controls)
+        window.removeEventListener(name, pause, options);
+      window.removeEventListener("pointermove", onMouse);
+      window.removeEventListener("scroll", onScroll);
+      lenis.destroy();
+    };
+  }, []);
+
+  return null;
+}

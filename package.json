@@ -17,6 +17,7 @@
     "firebase-admin": "^13.10.0",
     "framer-motion": "^12.43.0",
     "jsqr": "^1.4.0",
+    "lenis": "^1.3.30",
     "lucide-react": "^0.532.0",
     "next": "16.5.1",
     "qrcode": "^1.5.4",

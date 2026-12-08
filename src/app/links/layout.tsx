@@ -1,15 +1,13 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Links Sociais - IEADSM",
-  description: "Acesse os canais oficiais da Assembleia de Deus de Santa Maria/RS.",
-};
+export const metadata = pageMetadata({
+  title: "Links Oficiais",
+  description:
+    "Acesse os canais oficiais da Assembleia de Deus de Santa Maria - RS: redes sociais, WhatsApp, formulários e localização.",
+  path: "/links",
+});
 
-export default function LinksLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  return <>{children}</>;
+export default function LinksLayout({ children }: { children: ReactNode }) {
+  return children;
 }

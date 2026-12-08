@@ -1,89 +1,100 @@
 "use client";
 
-import { Calendar, MapPin } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import Link from "next/link";
+import Magnetic from "@/components/motion/Magnetic";
+import Reveal from "@/components/motion/Reveal";
 import { MAP_EMBED_URL } from "@/data/site";
 import { useSiteSettings } from "@/lib/firebase/useSiteSettings";
 
 export default function MapSection() {
   const { settings } = useSiteSettings();
+  const [isMapActive, setIsMapActive] = useState(false);
   const embedUrl = settings.mapEmbedUrl?.trim() || MAP_EMBED_URL;
   return (
     <section
       id="contato"
-      className="py-16 md:py-24 bg-slate-900 text-white relative overflow-hidden scroll-mt-40"
+      data-scene="closing"
+      className="scroll-mt-16 px-4 pb-10 pt-[52svh] sm:px-8 lg:px-12 lg:pt-32"
     >
-      <div
-        className="absolute inset-0 opacity-10"
-        style={{
-          backgroundImage: "radial-gradient(#4b5563 1px, transparent 1px)",
-          backgroundSize: "32px 32px",
-        }}
-      ></div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16 items-center">
-          <div className="space-y-8 md:space-y-10">
-            <div>
-              <span className="text-blue-400 font-bold tracking-widest uppercase text-sm mb-2 block">
-                {settings.mapEyebrow}
+      <Reveal className="flex flex-col justify-center lg:min-h-[74svh] lg:max-w-[48vw]">
+        <h2 className="display text-[8.2vw] lg:text-[clamp(2rem,4.2vw,5.25rem)]">
+          {settings.mapTitle}
+        </h2>
+        <p className="mt-8 max-w-xl text-lg leading-relaxed text-blue-100 md:text-xl">
+          {settings.mapDescription}
+        </p>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Magnetic>
+            <Link
+              href="/contato"
+              className="flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-bold text-brand transition-colors hover:bg-ember"
+            >
+              Planeje sua Visita
+              <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+            </Link>
+          </Magnetic>
+          <Magnetic>
+            <Link
+              href="/institucional?tab=sectors"
+              className="block rounded-full border border-white/30 bg-night/30 px-7 py-3.5 font-bold backdrop-blur-sm transition-colors hover:border-white hover:bg-white/10"
+            >
+              Setores e Congregações
+            </Link>
+          </Magnetic>
+        </div>
+      </Reveal>
+
+      <div className="mt-16 overflow-hidden rounded-[2rem] border border-white/15 bg-night/70 backdrop-blur-xl lg:grid lg:grid-cols-[1fr_2fr]">
+        <dl className="grid content-center gap-10 p-8 sm:grid-cols-2 lg:grid-cols-1 lg:p-12">
+          <div>
+            <dt className="font-serif text-3xl italic text-ember">
+              {settings.locationTitle}
+            </dt>
+            <dd className="mt-3 text-lg leading-relaxed">
+              {settings.locationAddress1}
+              <br />
+              {settings.locationAddress2}
+              <br />
+              <span className="text-blue-200">{settings.locationCep}</span>
+            </dd>
+          </div>
+          <div>
+            <dt className="font-serif text-3xl italic text-ember">
+              {settings.officeTitle}
+            </dt>
+            <dd className="mt-3 text-lg leading-relaxed">
+              {settings.officeHours}
+              <br />
+              <span className="text-blue-200">{settings.officePhone}</span>
+            </dd>
+          </div>
+        </dl>
+        {/* Parado até o clique: o mapa do Google prende a rolagem da página. */}
+        <div
+          className="relative h-[420px] lg:h-[560px]"
+          onPointerLeave={() => setIsMapActive(false)}
+        >
+          <iframe
+            src={embedUrl}
+            className={`h-full w-full ${isMapActive ? "" : "pointer-events-none"}`}
+            style={{ border: 0 }}
+            allowFullScreen
+            loading="lazy"
+            title="Mapa das Congregações"
+          ></iframe>
+          {isMapActive ? null : (
+            <button
+              type="button"
+              onClick={() => setIsMapActive(true)}
+              className="absolute inset-0 flex items-end justify-center bg-night/20 pb-8 transition-colors hover:bg-transparent"
+            >
+              <span className="rounded-full bg-night/90 px-6 py-3 font-bold">
+                Explorar o mapa
               </span>
-              <h2 className="text-3xl md:text-5xl font-bold mb-6 leading-tight">
-                {settings.mapTitle}
-              </h2>
-              <p className="text-slate-300 text-base md:text-lg leading-relaxed border-l-4 border-blue-500 pl-6">
-                {settings.mapDescription}
-              </p>
-              <Link
-                href="/institucional?tab=sectors"
-                className="mt-6 inline-flex items-center justify-center rounded-full bg-blue-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-lg shadow-blue-500/30 hover:bg-blue-500 transition"
-              >
-                Ver Setores e Congregações
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center mb-4 text-blue-400">
-                  <MapPin className="w-6 h-6" />
-                </div>
-                <h4 className="font-bold text-lg mb-2">
-                  {settings.locationTitle}
-                </h4>
-                <p className="text-slate-300 text-sm">
-                  {settings.locationAddress1}
-                </p>
-                <p className="text-slate-300 text-sm">
-                  {settings.locationAddress2}
-                </p>
-                <p className="text-slate-400 text-xs mt-1">
-                  {settings.locationCep}
-                </p>
-              </div>
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center mb-4 text-blue-400">
-                  <Calendar className="w-6 h-6" />
-                </div>
-                <h4 className="font-bold text-lg mb-2">
-                  {settings.officeTitle}
-                </h4>
-                <p className="text-slate-300 text-sm">
-                  {settings.officeHours}
-                </p>
-                <p className="text-slate-400 text-xs mt-1">
-                  {settings.officePhone}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-slate-800 p-3 rounded-3xl shadow-2xl h-[400px] md:h-[450px] w-full relative overflow-hidden ring-4 ring-white/10">
-            <iframe
-              src={embedUrl}
-              className="w-full h-full rounded-2xl filter grayscale-[20%] hover:grayscale-0 transition-all duration-500"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              title="Mapa das Congregações"
-            ></iframe>
-          </div>
+            </button>
+          )}
         </div>
       </div>
     </section>

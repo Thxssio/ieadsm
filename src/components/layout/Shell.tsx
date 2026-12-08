@@ -30,7 +30,7 @@ function ShellContent({ children }: { children: ReactNode }) {
 
   const contentSpacing = isHome
     ? ""
-    : `pt-28 md:pt-32 lg:pt-36 xl:pt-40 ${pageBackground}`;
+    : `pt-24 lg:pt-30 ${pageBackground}`;
 
   return (
     <>

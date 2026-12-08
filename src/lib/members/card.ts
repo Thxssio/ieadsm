@@ -227,10 +227,10 @@ export const buildCarteiraMarkup = (
           <div class="front-header">
             <div class="brand">
               <div class="brand-logo">
-                <img src="/logo.png" alt="Logo" />
+                <img src="/marca/simbolo-escuro.png" alt="Logo" />
               </div>
               <div class="brand-text">
-                <span class="brand-name">Igreja Evangelica Assembleia de Deus</span>
+                <span class="brand-name">Igreja Evangélica Assembleia de Deus</span>
                 <span class="brand-sub">SANTA MARIA</span>
               </div>
             </div>
@@ -587,11 +587,11 @@ export const buildCarteiraDocument = (
           @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
 
           :root {
-            --ink: #0b1120;
+            --ink: #001d47;
             --muted: #64748b;
-            --accent: #0ea5a4;
-            --accent-strong: #2563eb;
-            --accent-soft: #dbeafe;
+            --accent: #3463ad;
+            --accent-strong: #0b3576;
+            --accent-soft: #e0e8f4;
             --paper: #f8fafc;
             --line: #e2e8f0;
             --card-width: 160mm; 
@@ -656,7 +656,7 @@ export const buildCarteiraDocument = (
           }
 
           .card.front {
-            background: linear-gradient(140deg, #f8fafc 0%, #e0f2fe 40%, #dbeafe 100%);
+            background: linear-gradient(140deg, #f8fafc 0%, #f0f4fa 40%, #c5d3e9 100%);
           }
 
           .card.front::before {
@@ -664,7 +664,7 @@ export const buildCarteiraDocument = (
             position: absolute;
             width: 120mm;
             height: 120mm;
-            background: radial-gradient(circle at 30% 30%, rgba(14, 165, 233, 0.38), transparent 60%);
+            background: radial-gradient(circle closest-side, rgba(107, 143, 199, 0.4), transparent);
             top: -70mm;
             right: -40mm;
             z-index: 0;
@@ -677,7 +677,7 @@ export const buildCarteiraDocument = (
             left: 0;
             height: 12mm;
             width: 100%;
-            background: linear-gradient(90deg, #0b1120 0%, #0ea5a4 60%, #22d3ee 100%);
+            background: linear-gradient(90deg, #001d47 0%, #0b3576 60%, #3463ad 100%);
             z-index: 1;
           }
 
@@ -756,7 +756,7 @@ export const buildCarteiraDocument = (
             width: 20mm;
             height: 12mm;
             border-radius: 4px;
-            background: linear-gradient(135deg, #1e293b, #0f766e);
+            background: linear-gradient(135deg, #001d47, #144591);
             border: 1px solid rgba(255,255,255,0.3);
             display: flex;
             flex-direction: column;
@@ -866,7 +866,7 @@ export const buildCarteiraDocument = (
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, #0f172a 0%, #0f172a 32mm, #f8fafc 32mm, #f8fafc 100%);
+            background: linear-gradient(180deg, #001d47 0%, #001d47 32mm, #f8fafc 32mm, #f8fafc 100%);
             z-index: 0;
           }
 
@@ -1005,7 +1005,7 @@ export const buildCarteiraDocument = (
             align-items: center;
             justify-content: space-between;
             padding: 10px 16px;
-            background: #0f172a;
+            background: #001d47;
             color: #fff;
             font-size: 11px;
             letter-spacing: 0.08em;
