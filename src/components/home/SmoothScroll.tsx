@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 
 // Tempo sem atividade até a página seguir sozinha. Fora da capa é maior, para
-// não atropelar quem está lendo.
-const IDLE_ON_HERO_MS = 6_000;
+// não atropelar quem está lendo. Na capa, dá tempo de ver o "100" e o símbolo.
+const IDLE_ON_HERO_MS = 14_000;
 const IDLE_READING_MS = 20_000;
 // Telas por segundo durante a demonstração.
 const SPEED = 0.34;

@@ -152,8 +152,9 @@ function CityAct() {
   const y = useTransform(progress, LEAVE, [0, -120]);
   const stats = [
     {
-      value: new Date().getFullYear() - FIRST_SERVICE_YEAR,
-      label: "anos desde o primeiro culto",
+      // O centenário, em 2027, já é contado desde a campanha de 2026.
+      value: Math.max(100, new Date().getFullYear() - FIRST_SERVICE_YEAR),
+      label: "anos de história",
     },
     { value: congregations.length, label: "congregações" },
     { value: departments.length, label: "ministérios" },
