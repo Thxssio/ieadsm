@@ -7,6 +7,7 @@ import { LAND_COLS, LAND_MASK, LAND_ROWS } from "./landMask";
  */
 export type ShapeName =
   | "symbol"
+  | "hundred"
   | "book"
   | "globe"
   | "dove"
@@ -111,6 +112,63 @@ function symbolShape(): () => Point {
     const [x, y] = toArt(pick(isDove ? dove : cool));
     const heat = isDove ? 0.35 + 0.65 * Math.max(0, (y + 0.5) / 1.5) : 0;
     return [x, y, between(-0.05, 0.05) + (isDove ? 0.12 : 0), heat];
+  };
+}
+
+/** "100" em linhas de luz paralelas: uma fé, muitas gerações. */
+function hundredShape(): () => Point {
+  const LINES = 4;
+  const GAP = 0.062;
+  const jitter = () => between(-0.007, 0.007);
+
+  const one = (inset: number): [number, number] => {
+    const slope = 0.65;
+    const left = -1.18;
+    const x = -0.8 - inset;
+    const top = 0.5 - inset * (slope + Math.hypot(1, slope));
+    const stem = top + 0.5;
+    const flag = (x - left) * Math.hypot(1, slope);
+    const at = random() * (stem + flag);
+    if (at < stem) return [x, -0.5 + at];
+    const along = (at - stem) / Math.hypot(1, slope);
+    return [x - along, top - along * slope];
+  };
+  // Retângulo de cantos redondos, percorrido por igual.
+  const zero = (center: number, inset: number): [number, number] => {
+    const radius = 0.4 - inset;
+    const flatX = 0.05;
+    const flatY = 0.1;
+    const arc = (PI / 2) * radius;
+    const at = random() * (flatX + flatY + arc);
+    let x = flatX + radius;
+    let y = at;
+    if (at > flatY + arc) {
+      x = at - flatY - arc;
+      y = flatY + radius;
+    } else if (at > flatY) {
+      const angle = (at - flatY) / radius;
+      x = flatX + radius * cos(angle);
+      y = flatY + radius * sin(angle);
+    }
+    return [center + (random() < 0.5 ? -x : x), random() < 0.5 ? -y : y];
+  };
+
+  return () => {
+    const line = floor(random() * LINES);
+    const digit = random();
+    const [x, y] =
+      digit < 0.22
+        ? one(line * GAP)
+        : zero(digit < 0.61 ? -0.22 : 0.74, line * GAP);
+    // A linha de dentro é a chama; as outras recuam em profundidade.
+    const heat = line === LINES - 1 ? 0.75 + random() * 0.25 : 0;
+    // Encolhe um pouco para sobrar margem na tela do celular.
+    return [
+      x * 0.9 + jitter(),
+      y * 0.9 + jitter(),
+      0.12 - line * 0.08 + jitter(),
+      heat,
+    ];
   };
 }
 
@@ -320,6 +378,7 @@ async function templeShape(): Promise<() => Point> {
 const BUILDERS: Record<ShapeName, () => (() => Point) | Promise<() => Point>> =
   {
     symbol: symbolShape,
+    hundred: hundredShape,
     book: bookShape,
     globe: globeShape,
     dove: doveShape,

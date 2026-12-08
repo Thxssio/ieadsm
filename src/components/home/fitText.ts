@@ -1,5 +1,5 @@
 // Largura média de uma maiúscula em .display, em relação ao corpo da letra.
-const LETTER_WIDTH = 0.8;
+const LETTER_WIDTH = 0.84;
 
 /** Corpo de letra, em vw, para o texto ocupar `width`% da tela em uma linha. */
 export const fitText = (text: string, width: number) =>

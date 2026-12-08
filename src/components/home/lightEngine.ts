@@ -156,6 +156,20 @@ export const SCENES = {
 
 export type SceneName = keyof typeof SCENES;
 
+/** Centenário: na capa, o "100" se reveza com o símbolo da igreja. */
+const HUNDRED: Scene = {
+  ...SCENES.intro,
+  shape: "hundred",
+  wide: [0, 0.46, 0, 1.08],
+  tall: [0, 0.34, 0, 0.95],
+  turn: (time) => [Math.sin(time * 0.35) * 0.07, Math.sin(time * 0.28) * 0.22],
+};
+// Cada um fica 6 s, contando a troca.
+const TURN_SECONDS = 6;
+const SWAP_SECONDS = 2;
+// Em telas mais baixas (celular deitado), o "100" se misturaria ao título.
+const HUNDRED_MIN_HEIGHT = 500;
+
 const CAMERA = 5;
 const FOCAL = 2.747;
 const INTRO_SECONDS = 2.8;
@@ -416,6 +430,8 @@ export function startLightField(
   let scrollNow = window.scrollY;
   let velocity = 0;
   let current: SceneName | null = null;
+  // 1 = "100" na capa; 0 = símbolo.
+  let hundred = isStill ? 0 : 1;
 
   const render = (time: number, delta: number, intro: number) => {
     const ease = 1 - Math.exp(-delta * 9);
@@ -438,11 +454,28 @@ export function startLightField(
     let a: Scene = now.from.scene;
     const b: Scene = now.to.scene;
     let after = b;
+    const hasHundred = viewHeight >= HUNDRED_MIN_HEIGHT;
     if (intro < 1 && mix === 0) {
       // Abertura: a luz espalhada se junta na primeira forma.
-      after = a;
+      const isHundred = now.from.name === "intro" && hasHundred;
+      hundred = isHundred ? 1 : 0;
+      after = isHundred ? HUNDRED : a;
       a = { ...SCENES.calm, look: [0.9, 0, 1], dim: 1 };
       mix = intro;
+    } else if (now.from.name === "intro" && mix === 0 && !isStill) {
+      const phase = (clock - introStart - INTRO_SECONDS) % (TURN_SECONDS * 2);
+      // Ao rolar, volta ao símbolo antes de seguir para a próxima cena.
+      const leaving = now.holdFrom > 0.04 || !hasHundred;
+      const step = delta / (leaving ? 0.6 : SWAP_SECONDS);
+      hundred = clamp01(
+        hundred + (!leaving && phase < TURN_SECONDS ? step : -step)
+      );
+      if (hundred > 0) {
+        after = HUNDRED;
+        mix = hundred;
+      }
+    } else {
+      hundred = 0;
     }
     const blend = smooth(mix);
     const aspect = canvas.width / canvas.height;
@@ -623,6 +656,7 @@ export function startLightField(
   const prepareAll = async () => {
     await prepare("field");
     await prepare("symbol");
+    await prepare("hundred");
     if (stopped) return;
     onReady();
     if (isStill) drawStill();

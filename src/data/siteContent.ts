@@ -101,9 +101,9 @@ const EMPTY_SITE_SETTINGS: SiteSettings = {
 };
 
 export const seedSiteSettings: SiteSettings = {
-  heroBadge: "Bem-vindo à Casa do Pai",
-  heroTitleLine: "O ANO DAS",
-  heroTitleHighlight: "TRÊS VIRTUDES",
+  heroBadge: "Uma fé, muitas gerações",
+  heroTitleLine: "RUMO AO",
+  heroTitleHighlight: "CENTENÁRIO",
   heroVerse:
     "Portanto, vocês já não são estrangeiros nem forasteiros, mas concidadãos dos santos e membros da família de Deus.",
   heroVerseRef: "— Efésios 2:19 (NVI)",
