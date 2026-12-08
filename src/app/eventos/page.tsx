@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ExternalLink, FileText, X, ArrowRight, CalendarDays, UserPlus } from "lucide-react"; // Adicionei CalendarDays
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
@@ -44,13 +44,26 @@ const buildEmbedUrl = (raw?: string) => {
   }
 };
 
-function EventosPageContent() {
+// Isolado em Suspense para que o restante da página saia no HTML inicial.
+function CensoParamWatcher({ onOpen }: { onOpen: () => void }) {
+  const requested = useSearchParams()?.get("censo") === "1";
+
+  useEffect(() => {
+    if (requested) onOpen();
+  }, [requested, onOpen]);
+
+  return null;
+}
+
+export default function EventosPage() {
   const { settings } = useSiteSettings();
   const [links, setLinks] = useState<LinkItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeForm, setActiveForm] = useState<LinkItem | null>(null);
   const [activeCenso, setActiveCenso] = useState(false);
-  const searchParams = useSearchParams();
+  const openCenso = useCallback(() => {
+    if (settings.censusOpen) setActiveCenso(true);
+  }, [settings.censusOpen]);
 
   useEffect(() => {
     if (!db) {
@@ -79,12 +92,6 @@ function EventosPageContent() {
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }, [links, loading]);
 
-  useEffect(() => {
-    if (searchParams?.get("censo") === "1" && settings.censusOpen) {
-      setActiveCenso(true);
-    }
-  }, [searchParams, settings.censusOpen]);
-
   // Fechar com ESC
   useEffect(() => {
     if (!activeForm && !activeCenso) return;
@@ -100,6 +107,9 @@ function EventosPageContent() {
 
   return (
     <main className="min-h-screen bg-gray-50 selection:bg-indigo-100 selection:text-indigo-900">
+      <Suspense fallback={null}>
+        <CensoParamWatcher onOpen={openCenso} />
+      </Suspense>
       
       {/* Header */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
@@ -365,17 +375,5 @@ function EventosPageContent() {
         </div>
       )}
     </main>
-  );
-}
-
-export default function EventosPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen bg-gray-50" aria-busy="true" />
-      }
-    >
-      <EventosPageContent />
-    </Suspense>
   );
 }

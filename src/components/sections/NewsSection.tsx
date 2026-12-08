@@ -5,6 +5,8 @@ import Image from "next/image";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { useSiteSettings } from "@/lib/firebase/useSiteSettings";
+import Reveal from "@/components/motion/Reveal";
+import Tilt from "@/components/motion/Tilt";
 import NewsModal from "@/components/ui/NewsModal";
 
 export type NewsPost = {
@@ -31,10 +33,10 @@ const formatDate = (value?: NewsPost["createdAt"]) => {
     typeof value === "number"
       ? new Date(value)
       : value instanceof Date
-      ? value
-      : value?.toDate
-      ? value.toDate()
-      : null;
+        ? value
+        : value?.toDate
+          ? value.toDate()
+          : null;
   if (!date) return "";
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -73,70 +75,66 @@ export default function NewsSection() {
   const visiblePosts = useMemo(() => posts.slice(0, 6), [posts]);
 
   if (loading || visiblePosts.length === 0) {
-    return <span id="noticias" className="block h-0 scroll-mt-40" />;
+    return <span id="noticias" className="block h-0 scroll-mt-16" />;
   }
 
   return (
-    <section id="noticias" className="py-16 md:py-24 bg-white scroll-mt-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <span className="text-blue-600 font-bold uppercase tracking-wider text-sm mb-2 block">
-              Notícias
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900">
-              {settings.newsTitle}
-            </h2>
-            <p className="text-slate-500 mt-3 text-lg">
-              {settings.newsSubtitle}
-            </p>
-          </div>
-        </div>
+    <section
+      id="noticias"
+      data-scene="calm"
+      className="scroll-mt-16 px-4 py-28 sm:px-8 md:py-40 lg:px-12"
+    >
+      <Reveal className="mb-14 md:mb-20">
+        <h2 className="display max-w-[14ch] text-[10.5vw] sm:text-[clamp(2.5rem,6vw,6.5rem)]">
+          {settings.newsTitle}
+        </h2>
+        <p className="mt-6 max-w-xl text-lg text-blue-100 md:text-xl">
+          {settings.newsSubtitle}
+        </p>
+      </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visiblePosts.map((post) => (
-            <article
-              key={post.id}
-              className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              role="button"
-              tabIndex={0}
-              onClick={() => setSelectedPost(post)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  setSelectedPost(post);
-                }
-              }}
-            >
-              <div className="relative h-44 w-full bg-slate-100">
-                <Image
-                  src={safeImage(post.image) || "/capa.png"}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 33vw"
-                  unoptimized
-                />
-              </div>
-              <div className="p-6 flex flex-col flex-1">
-                <span className="text-xs font-semibold text-blue-600 uppercase tracking-widest">
-                  {formatDate(post.createdAt)}
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 mt-2">
+      <div className="space-y-20 md:space-y-28">
+        {visiblePosts.map((post, index) => (
+          <Reveal key={post.id}>
+            <article className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+              <Tilt className={index % 2 ? "lg:order-2" : ""}>
+                <button
+                  type="button"
+                  aria-label={`Ler notícia: ${post.title}`}
+                  onClick={() => setSelectedPost(post)}
+                  className="relative block aspect-[5/4] w-full overflow-hidden rounded-[2rem] bg-brand"
+                >
+                  <Image
+                    src={safeImage(post.image) || "/capa.png"}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    unoptimized
+                  />
+                </button>
+              </Tilt>
+              <div>
+                <p className="text-ember">{formatDate(post.createdAt)}</p>
+                <h3 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-balance md:text-5xl">
                   {post.title}
                 </h3>
                 {post.excerpt ? (
-                  <p className="text-sm text-slate-500 mt-3 flex-1">
+                  <p className="mt-6 line-clamp-4 max-w-prose text-lg leading-relaxed text-blue-100">
                     {post.excerpt}
                   </p>
                 ) : null}
-                <span className="mt-4 inline-flex items-center text-sm font-semibold text-blue-600">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPost(post)}
+                  className="mt-8 rounded-full border border-white/30 px-7 py-3.5 font-bold transition-colors hover:border-ember hover:bg-ember hover:text-night"
+                >
                   Ler notícia
-                </span>
+                </button>
               </div>
             </article>
-          ))}
-        </div>
+          </Reveal>
+        ))}
       </div>
       <NewsModal
         open={Boolean(selectedPost)}

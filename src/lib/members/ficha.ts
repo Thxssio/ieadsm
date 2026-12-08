@@ -168,7 +168,7 @@ export const buildFichaMarkup = (member: FichaMember, title?: string) => {
     })
     .join("");
 
-  const logoSrc = "/logo.png";
+  const logoSrc = "/marca/simbolo-escuro.png";
   const photoSrc = safePhoto(member.photo);
   const photoMarkup = photoSrc
     ? `<img src="${escapeHtml(photoSrc)}" alt="Foto do membro" />`
@@ -802,7 +802,7 @@ export const buildPrintDocument = (
             align-items: center;
             justify-content: space-between;
             padding: 12px 18px;
-            background: #111827;
+            background: #001d47;
             color: #fff;
             font-size: 12px;
             letter-spacing: 0.08em;
@@ -958,7 +958,7 @@ export const buildPrintDocument = (
             justify-content: space-between;
             gap: 16px;
             padding-bottom: 6px;
-            border-bottom: 2px solid var(--ink);
+            border-bottom: 2px solid #001d47;
             margin-bottom: 6px;
           }
 

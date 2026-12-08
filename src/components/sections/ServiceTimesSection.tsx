@@ -1,113 +1,122 @@
 "use client";
 
-import {
-  Award,
-  BookOpen,
-  Clock,
-  Flame,
-  Heart,
-  Sun,
-  Users,
-} from "lucide-react";
-import Carousel from "@/components/ui/Carousel";
+import { useEffect, useState } from "react";
+import Reveal from "@/components/motion/Reveal";
 import { useServiceTimes } from "@/lib/firebase/useServiceTimes";
 import { useSiteSettings } from "@/lib/firebase/useSiteSettings";
+import {
+  currentWeekday,
+  findNextService,
+  splitTime,
+  weekdayOf,
+} from "@/lib/nextService";
+
+const pad = (value: number) => String(value).padStart(2, "0");
 
 export default function ServiceTimesSection() {
   const { times } = useServiceTimes();
   const { settings } = useSiteSettings();
-  const iconMap = {
-    Sun,
-    Flame,
-    Heart,
-    BookOpen,
-    Award,
-    Users,
-    Clock,
-  };
+  // Só no navegador: a página é gerada antes e a hora mudaria.
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const next = now ? findNextService(times, now) : null;
+  const today = now ? currentWeekday(now) : -1;
+  const countdown = next
+    ? [
+        { value: Math.floor(next.remaining / 86400), label: "dias" },
+        { value: Math.floor(next.remaining / 3600) % 24, label: "horas" },
+        { value: Math.floor(next.remaining / 60) % 60, label: "min" },
+        { value: next.remaining % 60, label: "seg" },
+      ]
+    : [];
 
   return (
-    <section className="py-24 bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <span className="text-blue-600 font-bold uppercase tracking-wider text-sm mb-2 block">
-            {settings.scheduleEyebrow}
-          </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-6">
+    <section
+      id="programacao"
+      data-scene="calm"
+      className="scroll-mt-16 px-4 py-28 sm:px-8 md:py-40 lg:px-12"
+    >
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2 lg:items-end">
+        <Reveal>
+          <h2 className="display text-[10.5vw] sm:text-[clamp(2.5rem,6vw,6.5rem)] text-balance">
             {settings.scheduleTitle}
           </h2>
-          <p className="text-slate-500 max-w-2xl mx-auto text-lg">
+          <p className="mt-6 max-w-xl text-lg text-blue-100 md:text-xl">
             {settings.scheduleSubtitle}
           </p>
-        </div>
-
-        <Carousel>
-          {times.map((service) => {
-            const Icon =
-              iconMap[service.iconName as keyof typeof iconMap] || Clock;
-            const color = service.color || "bg-blue-600";
-            const textColor =
-              service.textColor ||
-              color.replace("bg-", "text-") ||
-              "text-slate-700";
-            return (
-            <div
-              key={service.id}
-              className="relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden group border border-slate-100/50 flex flex-col min-h-[420px]"
-            >
-              <div className="p-8 pb-0">
-                <div className="flex items-center gap-4 mb-6">
-                  <div
-                    className={`p-3.5 rounded-xl shadow-md ${color} text-white transform group-hover:scale-110 transition-transform duration-300`}
-                  >
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-bold text-slate-800 leading-tight">
-                      {service.day}
-                    </h3>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                      {service.label}
-                    </p>
-                  </div>
+        </Reveal>
+        {next ? (
+          <div className="min-w-0 rounded-3xl border border-white/15 bg-night/50 p-6 backdrop-blur-xl md:p-9">
+            <p className="text-lg text-blue-100">
+              <span className="text-ember">A seguir:</span> {next.name}
+              <span className="block text-blue-200">
+                {next.day}, às {next.time}
+              </span>
+            </p>
+            <dl className="mt-6 grid grid-cols-4 gap-2" role="timer">
+              {countdown.map(({ value, label }) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt className="mt-2 text-sm text-blue-200">{label}</dt>
+                  <dd className="display text-[clamp(2rem,4.6vw,4.75rem)] tabular-nums">
+                    {pad(value)}
+                  </dd>
                 </div>
-              </div>
-              <div className="w-full h-px bg-slate-100 mx-auto w-10/12 mb-6"></div>
-              <div className="px-8 pb-8 pt-0 flex-1">
-                <div className="space-y-0 relative">
-                  <div className="absolute left-[7px] top-2 bottom-4 w-0.5 bg-slate-100"></div>
-                  {(service.times || []).map((timeString, idx) => {
-                    const [time, ...rest] = timeString.split(" - ");
-                    const desc = rest.join(" - ");
-                    return (
-                      <div
-                        key={idx}
-                        className="relative pl-8 py-3 group/time hover:bg-slate-50/50 rounded-r-lg transition-colors"
-                      >
-                        <div
-                          className={`absolute left-[3px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full border-2 border-white ${color} shadow-sm z-10 transition-all duration-300 group-hover/time:scale-125`}
-                        ></div>
-                        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 transition-transform duration-300 group-hover/time:translate-x-1">
-                          <span className={`font-mono font-bold text-lg ${textColor}`}>
+              ))}
+            </dl>
+          </div>
+        ) : null}
+      </div>
+
+      <ul className="mt-16 border-t border-white/20 md:mt-24">
+        {times.map((service) => {
+          const isToday = weekdayOf(service.day) === today;
+          return (
+            <li
+              key={service.id}
+              className="group relative isolate overflow-hidden border-b border-white/20"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-gradient-to-r from-ember to-[#ff6a2b] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100"
+              />
+              <div className="grid gap-4 py-7 transition-[padding,color] duration-500 group-hover:text-night md:grid-cols-[1.1fr_1fr] md:items-center md:py-8 md:group-hover:px-8">
+                <h3 className="display flex flex-wrap items-center gap-x-4 gap-y-2 text-[clamp(2rem,5vw,5.25rem)]">
+                  {service.day.replace(/-feira$/i, "")}
+                  {isToday ? (
+                    <span className="rounded-full bg-ember px-3 py-1.5 font-sans text-sm font-bold normal-case tracking-normal text-night group-hover:bg-night group-hover:text-white">
+                      Hoje
+                    </span>
+                  ) : null}
+                </h3>
+                <div>
+                  <p className="mb-2 font-serif text-2xl italic text-blue-200 transition-colors group-hover:text-night">
+                    {service.label}
+                  </p>
+                  <ul className="space-y-1.5">
+                    {(service.times ?? []).map((entry) => {
+                      const [time, name] = splitTime(entry);
+                      return (
+                        <li key={entry} className="flex gap-4 text-lg">
+                          <span className="w-14 shrink-0 font-bold tabular-nums">
                             {time}
                           </span>
-                          <span className="text-slate-600 font-medium leading-snug">
-                            {desc || "Culto"}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
+                          <span>{name}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               </div>
-              <div
-                className={`absolute bottom-0 left-0 w-full h-1 ${color} transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left`}
-              ></div>
-            </div>
+            </li>
           );
-          })}
-        </Carousel>
-      </div>
+        })}
+      </ul>
     </section>
   );
 }

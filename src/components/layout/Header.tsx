@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { LayoutDashboard, LogIn, LogOut, Menu, X } from "lucide-react";
-import { LOGO_BLACK, LOGO_WHITE } from "@/data/site";
+import { LOGO_HORIZONTAL_BLACK, LOGO_HORIZONTAL_WHITE } from "@/data/site";
 import { useAuth } from "@/components/providers/AuthProvider";
 import LoginModal from "@/components/ui/LoginModal";
 
@@ -28,16 +28,15 @@ export default function Header() {
 
   const isHome = pathname === "/";
   const isInstitutional = pathname === "/institucional";
-  const isHero = isHome && !isScrolled;
-  const isSolid = isScrolled || !isHome;
-  const isHeroMenu = isHero && isMenuOpen;
+  // A home é escura do início ao fim: o cabeçalho nunca fica branco nela.
+  const isSolid = !isHome;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     handleScroll();
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!headerRef.current) return;
@@ -88,7 +87,7 @@ export default function Header() {
 
   useEffect(() => {
     if (!isMenuOpen) return;
-    if (window.matchMedia("(max-width: 1023px)").matches) {
+    if (window.matchMedia("(max-width: 1279px)").matches) {
       return;
     }
     const originalOverflow = document.body.style.overflow;
@@ -111,7 +110,7 @@ export default function Header() {
     ? "text-slate-600 hover:text-blue-700"
     : "text-white/90 hover:text-white";
   const hoverBg = isSolid ? "bg-blue-50" : "bg-white/10";
-  const mobileMenuBg = isSolid ? "bg-white" : "bg-[#1b3b83]";
+  const mobileMenuBg = isSolid ? "bg-white" : "bg-brand";
   const mobileLinkText = isSolid
     ? "text-slate-600 hover:text-blue-700"
     : "text-white/90 hover:text-white";
@@ -129,33 +128,33 @@ export default function Header() {
       ref={headerRef}
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-in-out ${
         isSolid
-          ? "bg-white/95 backdrop-blur-md shadow-md py-2"
-          : isHeroMenu
-          ? "bg-[#1b3b83] shadow-md py-4"
-          : "bg-transparent py-6"
+          ? "bg-white/95 backdrop-blur-md shadow-md"
+          : isMenuOpen
+          ? "bg-brand shadow-md"
+          : isScrolled
+          ? "bg-night/60 backdrop-blur-xl border-b border-white/10"
+          : "bg-transparent py-2"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between lg:grid lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-4">
+        <div className="flex h-16 lg:h-18 items-center justify-between xl:grid xl:grid-cols-[auto_1fr_auto] xl:gap-6">
           <Link
             href="/"
             className="flex items-center gap-3 cursor-pointer flex-shrink-0"
             onClick={() => setIsMenuOpen(false)}
           >
             <img
-              src={isSolid ? LOGO_BLACK : LOGO_WHITE}
-              alt="Logo IEADSM"
-              className={`w-auto transition-all duration-500 ease-in-out object-contain ${
-                isScrolled ? "h-[52px] md:h-16" : "h-[73px] md:h-[108px]"
-              }`}
+              src={isSolid ? LOGO_HORIZONTAL_BLACK : LOGO_HORIZONTAL_WHITE}
+              alt="Assembleia de Deus Santa Maria - RS"
+              className="h-10 lg:h-11 w-auto max-w-none"
             />
           </Link>
 
-          <nav className="hidden lg:flex items-center space-x-1 justify-self-center">
+          <nav className="hidden xl:flex items-center space-x-1 justify-self-center">
             <Link
               href="/"
               className={`${baseLinkClasses} ${linkTone} ${
-                isHome ? "text-blue-700" : ""
+                isHome ? "text-white" : ""
               }`}
             >
               <span className="relative z-10">Início</span>
@@ -201,12 +200,12 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center justify-self-end">
-            <div className="hidden lg:flex items-center gap-3">
+            <div className="hidden xl:flex items-center gap-3">
               {isAuthenticated ? (
                 <>
                   <Link
                     href="/admin"
-                    className={`px-6 py-2.5 rounded-full font-bold transition-all shadow-lg hover:shadow-xl flex items-center gap-2 transform hover:-translate-y-0.5 ${
+                    className={`px-5 py-2 rounded-full text-sm font-bold transition-all shadow-lg hover:shadow-xl flex items-center gap-2 transform hover:-translate-y-0.5 ${
                       isSolid
                         ? "bg-green-600 hover:bg-green-700 text-white"
                         : "bg-white text-green-700 hover:bg-green-50"
@@ -218,7 +217,7 @@ export default function Header() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className={`px-4 py-2.5 rounded-full font-bold transition-all border flex items-center gap-2 ${
+                    className={`px-4 py-2 rounded-full text-sm font-bold transition-all border flex items-center gap-2 ${
                       isSolid
                         ? "border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200"
                         : "border-white/40 text-white hover:bg-white/15"
@@ -232,7 +231,7 @@ export default function Header() {
                 <>
                   <Link
                     href="/carteirinha"
-                    className={`px-5 py-2.5 rounded-full font-bold transition-all border flex items-center gap-2 ${
+                    className={`px-5 py-2 rounded-full text-sm font-bold transition-all border flex items-center gap-2 ${
                       isSolid
                         ? "border-slate-200 text-slate-700 hover:bg-slate-50"
                         : "border-white/40 text-white hover:bg-white/15"
@@ -243,7 +242,7 @@ export default function Header() {
                   <button
                     type="button"
                     onClick={() => setIsLoginOpen(true)}
-                    className={`px-6 py-2.5 rounded-full font-bold transition-all shadow-lg hover:shadow-xl flex items-center gap-2 transform hover:-translate-y-0.5 ${
+                    className={`px-5 py-2 rounded-full text-sm font-bold transition-all shadow-lg hover:shadow-xl flex items-center gap-2 transform hover:-translate-y-0.5 ${
                       isSolid
                         ? "bg-blue-600 hover:bg-blue-700 text-white"
                         : "bg-white text-blue-900 hover:bg-blue-50"
@@ -257,14 +256,14 @@ export default function Header() {
             </div>
 
             <button
-              className={`lg:hidden transition-colors duration-300 p-2 ${
+              className={`xl:hidden transition-colors duration-300 p-2 -mr-2 ${
                 isSolid ? "text-slate-800" : "text-white"
               }`}
               onClick={() => setIsMenuOpen((open) => !open)}
               aria-expanded={isMenuOpen}
               aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
             >
-              {isMenuOpen ? <X size={32} /> : <Menu size={32} />}
+              {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
             </button>
           </div>
         </div>
@@ -272,7 +271,7 @@ export default function Header() {
 
       {isMenuOpen && (
         <div
-          className={`lg:hidden absolute top-full left-0 w-full border-t shadow-xl animate-fade-in overflow-y-auto ${mobileMenuBg} ${
+          className={`xl:hidden absolute top-full left-0 w-full border-t shadow-xl animate-fade-in overflow-y-auto ${mobileMenuBg} ${
             isSolid ? "border-slate-100" : "border-white/10"
           }`}
           style={

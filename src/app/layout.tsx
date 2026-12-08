@@ -1,8 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Archivo, Cormorant_Garamond, Manrope } from "next/font/google";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { ENTRANCE_SCRIPT } from "@/components/home/entrance";
 import Shell from "@/components/layout/Shell";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_SHORT_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -17,24 +24,34 @@ const cormorant = Cormorant_Garamond({
   weight: ["400", "500", "600", "700"],
 });
 
+// Letreiros: a largura expandida conversa com o nome na logo.
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
+});
+
 export const metadata: Metadata = {
-  title: "IEADSM",
-  description: "Igreja Evangélica Assembleia de Deus de Santa Maria",
-  metadataBase: new URL("https://adsantamariars.com.br"),
-  alternates: {
-    canonical: "https://adsantamariars.com.br",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME} | IEADSM`,
+    template: `%s | ${SITE_SHORT_NAME}`,
   },
-  icons: {
-    icon: "/icon.svg",
-  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_SHORT_NAME,
+};
+
+export const viewport: Viewport = {
+  themeColor: "#001d47",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" className="h-full" suppressHydrationWarning>
       <body
-        className={`${manrope.variable} ${cormorant.variable} min-h-screen bg-slate-50 font-sans text-slate-800 antialiased`}
+        className={`${manrope.variable} ${cormorant.variable} ${archivo.variable} min-h-screen bg-slate-50 font-sans text-slate-800 antialiased`}
       >
+        <script dangerouslySetInnerHTML={{ __html: ENTRANCE_SCRIPT }} />
         <AuthProvider>
           <Shell>{children}</Shell>
         </AuthProvider>

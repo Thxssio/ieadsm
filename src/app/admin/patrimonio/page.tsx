@@ -829,7 +829,7 @@ export default function AdminPatrimonioPage() {
               <div class="number">Nº ${displayId}</div>
             </div>
             <div class="logo">
-              <img src="${DEFAULT_PHOTO}" alt="IEADSM" />
+              <img src="/marca/simbolo-escuro.png" alt="IEADSM" />
               <span>IEADSM</span>
             </div>
           </div>
@@ -884,7 +884,7 @@ export default function AdminPatrimonioPage() {
             <div class="number">Nº ${displayId}</div>
           </div>
           <div class="logo">
-            <img src="${DEFAULT_PHOTO}" alt="IEADSM" />
+            <img src="/marca/simbolo-escuro.png" alt="IEADSM" />
             <span>IEADSM</span>
           </div>
         </div>

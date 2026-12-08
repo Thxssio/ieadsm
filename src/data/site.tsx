@@ -34,9 +34,9 @@ export interface BoardMember {
   order?: number;
 }
 
-export const LOGO_BLACK = "/dark.svg";
-export const LOGO_WHITE = "/light.svg";
-export const HERO_IMAGE_URL = "/capa.png";
+export const LOGO_WHITE = "/marca/logo-claro.svg";
+export const LOGO_HORIZONTAL_BLACK = "/marca/logo-horizontal-escuro.svg";
+export const LOGO_HORIZONTAL_WHITE = "/marca/logo-horizontal-claro.svg";
 export const MAP_EMBED_URL =
   "https://www.google.com/maps/d/embed?mid=1flrE81F-sZrBQPlVQa1FiWtzpOVutAY&ehbc=2E312F";
 

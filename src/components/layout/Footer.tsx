@@ -1,60 +1,123 @@
 "use client";
 
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import Link from "next/link";
 import { Facebook, Instagram, Youtube } from "lucide-react";
-import { LOGO_WHITE } from "@/data/site";
+import { LOGO_HORIZONTAL_WHITE } from "@/data/site";
+import { useServiceTimes } from "@/lib/firebase/useServiceTimes";
 import { useSiteSettings } from "@/lib/firebase/useSiteSettings";
+import { findNextService, type NextService } from "@/lib/nextService";
+
+const LINKS = [
+  { label: "Institucional", href: "/institucional" },
+  { label: "Ministérios", href: "/ministerios" },
+  { label: "Eventos", href: "/eventos" },
+  { label: "Contato", href: "/contato" },
+  { label: "Contribua", href: "/contribua" },
+  { label: "Carteirinha", href: "/carteirinha" },
+];
 
 export default function Footer() {
   const { settings } = useSiteSettings();
-  return (
-    <footer className="bg-slate-950 text-slate-400 py-12 md:py-16 border-t border-slate-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3 justify-center md:justify-start">
-              <img
-                src={LOGO_WHITE}
-                alt="Logo IEADSM"
-                className="h-[60px] md:h-[90px] w-auto opacity-80"
-              />
-            </div>
-            <div className="text-sm">
-              <p>R. Venâncio Aires, 1504 - Centro, Santa Maria - RS, 97010-001</p>
-            </div>
-          </div>
+  const { times } = useServiceTimes();
+  const templeRef = useRef<HTMLDivElement>(null);
+  const [next, setNext] = useState<NextService | null>(null);
 
-          <div className="flex flex-col items-center md:items-end gap-4">
-            <div className="flex gap-4">
-              <a
-                href={settings.socialInstagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-12 h-12 rounded-full bg-slate-900 flex items-center justify-center hover:bg-gradient-to-tr hover:from-yellow-500 hover:via-pink-500 hover:to-purple-500 hover:text-white transition-all duration-300"
-              >
-                <Instagram size={20} />
-              </a>
-              <a
-                href={settings.socialFacebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-12 h-12 rounded-full bg-slate-900 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all duration-300"
-              >
-                <Facebook size={20} />
-              </a>
-              <a
-                href={settings.socialYoutube || "#"}
-                className="w-12 h-12 rounded-full bg-slate-900 flex items-center justify-center hover:bg-red-600 hover:text-white transition-all duration-300"
-              >
-                <Youtube size={20} />
-              </a>
-            </div>
-            <div className="text-sm text-slate-500 text-center md:text-right">
-              &copy; {new Date().getFullYear()} DECOM - TECNOLOGIA DA INFORMAÇÃO.
-              <br />
-              Todos os Direitos Reservados.
-            </div>
+  useEffect(() => {
+    const update = () => setNext(findNextService(times, new Date()));
+    update();
+    const timer = setInterval(update, 60_000);
+    return () => clearInterval(timer);
+  }, [times]);
+
+  const lightTemple = (event: PointerEvent) => {
+    const temple = templeRef.current;
+    if (!temple || event.pointerType !== "mouse") return;
+    const rect = temple.getBoundingClientRect();
+    temple.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
+    temple.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
+  };
+
+  const socials = [
+    { label: "Instagram", href: settings.socialInstagram, Icon: Instagram },
+    { label: "Facebook", href: settings.socialFacebook, Icon: Facebook },
+    { label: "YouTube", href: settings.socialYoutube, Icon: Youtube },
+  ].filter((social) => social.href);
+
+  return (
+    <footer
+      onPointerMove={lightTemple}
+      className="relative overflow-hidden border-t border-white/10 bg-night text-white"
+    >
+      {/* Fachada do Templo Matriz: as linhas acendem em volta do mouse. */}
+      <div
+        ref={templeRef}
+        aria-hidden="true"
+        className="temple-stage pointer-events-none absolute bottom-0 right-0 aspect-[1576/960] h-44 opacity-50 sm:h-64 lg:h-full lg:opacity-100"
+      >
+        <div className="temple-lines" />
+        <div className="temple-lines temple-lines-lit" />
+        <div className="temple-windows" />
+        <div className="absolute inset-0 bg-gradient-to-r from-night via-night/30 to-transparent" />
+      </div>
+
+      <div className="relative px-4 py-10 sm:px-8 lg:max-w-[62%] lg:px-12 lg:py-12">
+        <div className="grid gap-8 sm:grid-cols-[1.2fr_1fr] lg:gap-12">
+          <div>
+            <img
+              src={LOGO_HORIZONTAL_WHITE}
+              alt="Assembleia de Deus Santa Maria - RS"
+              className="h-11 w-auto"
+            />
+            {next ? (
+              <p className="mt-6 text-lg leading-snug">
+                <span className="font-serif text-2xl italic text-ember">
+                  Esperamos você
+                </span>
+                <br />
+                <strong>
+                  {next.day}, {next.time}
+                </strong>
+                <br />
+                <span className="text-blue-100">{next.name}</span>
+              </p>
+            ) : null}
           </div>
+          <nav aria-label="Rodapé">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
+              {LINKS.map(({ label, href }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="transition-colors hover:text-ember"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex gap-3">
+              {socials.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  aria-label={label}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-night/60 transition-colors hover:border-ember hover:bg-ember hover:text-night"
+                >
+                  <Icon size={18} />
+                </a>
+              ))}
+            </div>
+          </nav>
         </div>
+        <p className="mt-8 border-t border-white/15 pt-5 text-sm leading-relaxed text-blue-200">
+          {settings.locationAddress1}, {settings.locationAddress2}
+          <br />
+          &copy; {new Date().getFullYear()} DECOM - Tecnologia da Informação.
+          Todos os direitos reservados.
+        </p>
       </div>
     </footer>
   );

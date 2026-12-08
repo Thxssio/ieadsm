@@ -106,14 +106,12 @@ const LinkCardSkeleton = () => (
 
 /* ---------- Página ---------- */
 export default function LinktreePage() {
-  const [isMounted, setIsMounted] = useState(false);
   const [links, setLinks] = useState<LinkItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showToast, setShowToast] = useState(false);
   const { settings } = useSiteSettings();
 
   useEffect(() => {
-    setIsMounted(true);
     if (!db) {
       setLinks(defaultLinks);
       setLoading(false);
@@ -158,8 +156,6 @@ export default function LinktreePage() {
         icon: safeIcon(link.icon) || faviconFromUrl(link.href) || autoIcon(),
       }));
   }, [links, loading, settings.censusTitle, settings.censusOpen]);
-
-  if (!isMounted) return null;
 
   const handleShare = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {

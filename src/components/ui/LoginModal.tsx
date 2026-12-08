@@ -261,7 +261,7 @@ export default function LoginModal({
         </div>
         
         {/* Footer Decorativo Opcional */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-brand via-blue-600 to-blue-400" />
       </div>
     </div>,
     document.body

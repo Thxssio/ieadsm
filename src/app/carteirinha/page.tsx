@@ -145,7 +145,7 @@ export default function CarteirinhaPage() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
           <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
             <div>
