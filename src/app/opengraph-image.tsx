@@ -10,7 +10,7 @@ export const dynamic = "force-static";
 
 export default async function OpengraphImage() {
   const logo = await readFile(
-    join(process.cwd(), "public/marca/logo-claro.png"),
+    join(process.cwd(), "src/assets/logo-compartilhamento.png"),
     "base64"
   );
   return new ImageResponse(
