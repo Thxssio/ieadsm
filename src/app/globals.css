@@ -148,7 +148,8 @@ html[data-entrada] .entrance {
   opacity: 1;
 }
 
-html[data-entrada] :is(header, footer, main > section, main > button) {
+html[data-entrada]
+  :is(header, footer, main > section, main > button, .help-bot) {
   visibility: hidden;
 }
 

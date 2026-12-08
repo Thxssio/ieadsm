@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
+import HelpBot from "@/components/help/HelpBot";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ForcePasswordChangeModal from "@/components/ui/ForcePasswordChangeModal";
@@ -38,6 +39,7 @@ function ShellContent({ children }: { children: ReactNode }) {
       <Header />
       <div className={contentSpacing}>{children}</div>
       <Footer />
+      <HelpBot />
     </>
   );
 }
