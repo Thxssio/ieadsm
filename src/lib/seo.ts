@@ -8,7 +8,7 @@ export const SITE_LEGAL_NAME =
 export const SITE_DESCRIPTION =
   "Igreja Evangélica Assembleia de Deus de Santa Maria - RS (IEADSM). Veja horários de cultos, congregações, ministérios, eventos e como nos visitar.";
 
-// Gerada em src/app/opengraph-image.tsx a partir de public/marca/logo-claro.png.
+// Gerada em src/app/opengraph-image.tsx a partir de src/assets/logo-compartilhamento.png.
 const OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
