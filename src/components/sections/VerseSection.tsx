@@ -54,6 +54,8 @@ export default function VerseSection() {
     <section
       ref={ref}
       data-scene="verse"
+      // Todas as palavras acesas (sceneSteps.ts).
+      data-rest="0.95"
       className="h-[220svh] motion-reduce:h-auto"
     >
       <blockquote className="sticky top-0 flex min-h-svh flex-col justify-center px-4 py-24 sm:px-8 lg:px-12">

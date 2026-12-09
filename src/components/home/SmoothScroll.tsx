@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { createSceneSteps } from "./sceneSteps";
 
 // Tempo sem atividade até a página seguir sozinha. Fora da capa é maior, para
 // não atropelar quem está lendo. Na capa, dá tempo de ver o "100" e o símbolo.
@@ -10,11 +11,14 @@ const IDLE_READING_MS = 20_000;
 // Telas por segundo durante a demonstração.
 const SPEED = 0.34;
 const RAMP_SECONDS = 1.5;
+// No toque, a demonstração para em cada cena da abertura por este tempo.
+const SCENE_HOLD_MS = 4500;
 
 /**
  * Rolagem com inércia e modo demonstração da home: sem atividade, a página se
  * apresenta sozinha e, no fim, volta ao começo. Rolar, tocar, clicar ou usar o
- * teclado devolve o controle na hora. Com movimento reduzido, nada é ligado.
+ * teclado devolve o controle na hora. No toque, a abertura anda cena por cena
+ * (sceneSteps.ts). Com movimento reduzido, nada é ligado.
  */
 export default function SmoothScroll() {
   useEffect(() => {
@@ -24,9 +28,13 @@ export default function SmoothScroll() {
       lerp: 0.09,
       allowNestedScroll: true,
     });
+    const steps = createSceneSteps(lenis);
+    const isTouch = window.matchMedia("(pointer: coarse)");
     let frame = 0;
     let timer = 0;
     let position = 0;
+    // A demonstração está passando pelas cenas da abertura.
+    let isStepping = false;
 
     const waitForIdle = () => {
       clearTimeout(timer);
@@ -40,6 +48,7 @@ export default function SmoothScroll() {
     const pause = () => {
       cancelAnimationFrame(frame);
       frame = 0;
+      isStepping = false;
       waitForIdle();
     };
 
@@ -69,6 +78,12 @@ export default function SmoothScroll() {
         waitForIdle();
         return;
       }
+      if (isTouch.matches) {
+        isStepping = steps.forward(() => {
+          if (isStepping) timer = window.setTimeout(play, SCENE_HOLD_MS);
+        });
+        if (isStepping) return;
+      }
       position = lenis.scroll;
       let last = 0;
       let elapsed = 0;
@@ -87,10 +102,11 @@ export default function SmoothScroll() {
 
     // Mexer o mouse mostra que há alguém lendo, mas não para a demonstração.
     const onMouse = () => {
-      if (!frame) waitForIdle();
+      if (!frame && !isStepping) waitForIdle();
     };
     // A barra de rolagem não gera eventos de ponteiro: só o de rolagem.
     const onScroll = () => {
+      if (isStepping) return;
       if (!frame) waitForIdle();
       else if (Math.abs(window.scrollY - position) > window.innerHeight / 4)
         pause();
@@ -109,6 +125,7 @@ export default function SmoothScroll() {
         window.removeEventListener(name, pause, options);
       window.removeEventListener("pointermove", onMouse);
       window.removeEventListener("scroll", onScroll);
+      steps.destroy();
       lenis.destroy();
     };
   }, []);

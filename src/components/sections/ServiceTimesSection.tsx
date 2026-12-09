@@ -40,6 +40,8 @@ export default function ServiceTimesSection() {
     <section
       id="programacao"
       data-scene="calm"
+      // Fim da abertura: daqui em diante, a rolagem é livre (sceneSteps.ts).
+      data-rest="0"
       className="scroll-mt-16 px-4 py-28 sm:px-8 md:py-40 lg:px-12"
     >
       <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2 lg:items-end">

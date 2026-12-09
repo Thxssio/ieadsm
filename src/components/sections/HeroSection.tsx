@@ -50,6 +50,7 @@ export default function HeroSection() {
       ref={ref}
       id="capa"
       data-scene="intro"
+      data-rest="0"
       className="relative h-[150svh] motion-reduce:h-svh"
     >
       <motion.div
