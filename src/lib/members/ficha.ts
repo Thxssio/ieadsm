@@ -150,7 +150,7 @@ export const buildFichaMarkup = (member: FichaMember, title?: string) => {
 
   const filhosCount =
     member.qtdeFilhos?.trim() || (filhos.length ? String(filhos.length) : "-");
-  const rowsToRender = Math.max(filhos.length, 3);
+  const rowsToRender = Math.max(filhos.length, 2);
   const childRows = Array.from({ length: rowsToRender })
     .map((_, index) => {
       const child = filhos[index];
@@ -254,16 +254,22 @@ export const buildFichaMarkup = (member: FichaMember, title?: string) => {
   return `
       <div class="page">
         <header>
-          <div class="header-left">
+          <div class="header-brand">
             <img class="logo" src="${escapeHtml(logoSrc)}" alt="Logo" />
             <div class="titles">
+              <div class="church">Igreja Evangélica Assembleia de Deus · Santa Maria - RS</div>
               <div class="title">Ficha de Cadastro de Membro</div>
               <div class="subtitle">${escapeHtml(
                 title || "Sistema de Gestão Eclesiástica"
               )}</div>
             </div>
           </div>
-          <div class="photo">${photoMarkup}</div>
+          <div class="header-side">
+            <div class="photo">${photoMarkup}</div>
+            <div class="id-chip">ID <strong>${displayValue(
+              member.idInterno
+            )}</strong></div>
+          </div>
         </header>
 
         <div class="section-title">Dados de Registro</div>
@@ -502,7 +508,23 @@ export const buildFichaMarkup = (member: FichaMember, title?: string) => {
           </div>
         </div>
 
-        <div class="footer">&nbsp;</div>
+        <div class="signatures">
+          <div class="signature">
+            <div class="signature-line"></div>
+            <span>Assinatura do membro</span>
+          </div>
+          <div class="signature">
+            <div class="signature-line"></div>
+            <span>Secretaria</span>
+          </div>
+          <div class="signature place">
+            <div class="signature-line">Santa Maria, ____/____/________</div>
+            <span>Local e data</span>
+          </div>
+        </div>
+        <div class="footer">Ficha emitida em ${escapeHtml(
+          new Date().toLocaleDateString("pt-BR")
+        )} · Uso interno da secretaria</div>
       </div>
     `;
 };
@@ -669,6 +691,15 @@ export const buildPrintDocument = (
             }
           };
 
+          const setDesktopMode = (enabled = true) => {
+            document.body.classList.toggle("force-desktop", enabled);
+          };
+
+          const waitForLayout = () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => setTimeout(resolve, 60))
+            );
+
           const exportPdf = async () => {
             try {
               const elements = Array.from(document.querySelectorAll("${pageSelector}"));
@@ -774,13 +805,16 @@ export const buildPrintDocument = (
         <meta name="pdf-ip" content="" />
         <meta name="pdf-generated" content="true" />
         <style>
-          @import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+          @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
 
           :root {
-            --ink: #111827;
-            --muted: #6b7280;
-            --line: #d1d5db;
-            --panel: #f3f4f6;
+            --ink: #0f172a;
+            --brand: #001d47;
+            --accent: #3463ad;
+            --ember: #ffb061;
+            --muted: #64748b;
+            --line: #cbd5e1;
+            --panel: #f0f4fa;
           }
 
           /* O Safari do iPhone aumenta sozinho o texto de campos largos. */
@@ -797,7 +831,7 @@ export const buildPrintDocument = (
 
           body {
             margin: 0;
-            font-family: "Archivo", "Helvetica Neue", sans-serif;
+            font-family: "Manrope", "Helvetica Neue", sans-serif;
             color: var(--ink);
             background: #e5e7eb;
           }
@@ -869,9 +903,16 @@ export const buildPrintDocument = (
             }
 
             body:not(.force-desktop) header {
-              flex-direction: column;
+              flex-direction: column-reverse;
               align-items: flex-start;
               gap: 12px;
+              margin: -16px -16px 12px;
+              padding: 16px;
+            }
+
+            body:not(.force-desktop) .signatures {
+              grid-template-columns: 1fr;
+              gap: 10mm;
             }
 
             body:not(.force-desktop) .photo {
@@ -941,6 +982,11 @@ export const buildPrintDocument = (
               width: 86px;
               height: 114px;
             }
+
+            body:not(.force-desktop) header {
+              margin: -12px -12px 12px;
+              padding: 12px;
+            }
           }
 
           @media print {
@@ -948,7 +994,8 @@ export const buildPrintDocument = (
               margin: 0;
               box-shadow: none;
               width: 100%;
-              min-height: auto;
+              /* Assinaturas no pé da folha (A4 menos as margens). */
+              min-height: 268mm;
               break-after: auto;
               page-break-after: auto;
             }
@@ -961,62 +1008,90 @@ export const buildPrintDocument = (
             display: none !important;
           }
 
+          .page {
+            display: flex;
+            flex-direction: column;
+            counter-reset: section;
+          }
+
           header {
             display: flex;
             justify-content: space-between;
-            gap: 16px;
-            padding-bottom: 6px;
-            border-bottom: 2px solid #001d47;
-            margin-bottom: 6px;
+            align-items: stretch;
+            gap: 6mm;
+            margin: -6mm -6mm 2mm;
+            padding: 3mm 6mm 2.5mm;
+            background: linear-gradient(120deg, var(--brand) 0%, #0b3576 70%, #144591 100%);
+            color: #fff;
+            border-bottom: 1.2mm solid var(--ember);
           }
 
-          .header-left {
+          .header-brand {
             display: flex;
-            gap: 12px;
+            gap: 4mm;
             align-items: center;
+            min-width: 0;
           }
 
           .logo {
-            width: 62px;
-            height: 62px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
+            width: 14mm;
+            height: 14mm;
+            flex-shrink: 0;
+            border-radius: 50%;
             object-fit: contain;
-            padding: 6px;
+            padding: 2mm;
             background: #fff;
           }
 
           .titles {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 1mm;
+            min-width: 0;
+          }
+
+          .church {
+            font-size: 7pt;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #c5d3e9;
           }
 
           .title {
-            font-family: "Playfair Display", serif;
-            font-size: 16pt;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 14pt;
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.01em;
           }
 
           .subtitle {
             font-size: 8pt;
-            color: var(--muted);
-            font-weight: 600;
+            font-weight: 700;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
+            color: var(--ember);
+          }
+
+          .header-side {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2mm;
+            flex-shrink: 0;
           }
 
           .photo {
-            width: 80px;
-            height: 108px;
-            border: 1px solid var(--line);
-            border-radius: 6px;
+            width: 18mm;
+            height: 23mm;
+            border: 0.6mm solid #fff;
+            border-radius: 3mm;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            background: #f9fafb;
+            background: #e2e8f0;
           }
 
           .photo img {
@@ -1026,30 +1101,64 @@ export const buildPrintDocument = (
           }
 
           .photo-placeholder {
-            font-size: 9pt;
+            font-size: 7pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
             color: var(--muted);
             text-align: center;
             padding: 6px;
           }
 
+          .id-chip {
+            padding: 0.8mm 3mm;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            font-size: 7pt;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+          }
+
+          .id-chip strong {
+            font-weight: 800;
+          }
+
           .section-title {
-            margin-top: 6px;
-            margin-bottom: 4px;
-            padding: 4px 8px;
-            border: 1px solid var(--line);
-            background: var(--panel);
+            display: flex;
+            align-items: center;
+            gap: 2mm;
+            margin: 1.6mm 0 0.8mm;
+            padding-bottom: 0.6mm;
+            border-bottom: 0.3mm solid var(--line);
+            font-family: "Space Grotesk", sans-serif;
             text-transform: uppercase;
             font-size: 8pt;
             font-weight: 700;
-            letter-spacing: 0.08em;
-            color: #374151;
+            letter-spacing: 0.1em;
+            color: var(--brand);
+          }
+
+          .section-title::before {
+            counter-increment: section;
+            content: counter(section);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 5.5mm;
+            height: 3.8mm;
+            border-radius: 1.2mm;
+            background: var(--brand);
+            color: #fff;
+            font-size: 7.5pt;
+            letter-spacing: 0.04em;
           }
 
           .row {
             display: grid;
             grid-template-columns: repeat(12, minmax(0, 1fr));
-            gap: 4px;
-            margin-bottom: 4px;
+            column-gap: 3mm;
+            row-gap: 1mm;
+            margin-bottom: 1mm;
           }
 
           .col-1 { grid-column: span 1; }
@@ -1065,49 +1174,66 @@ export const buildPrintDocument = (
           .field {
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 0.3mm;
+            min-width: 0;
           }
 
           .label {
-            font-size: 7pt;
+            font-size: 5.8pt;
+            line-height: 1.15;
             text-transform: uppercase;
             color: var(--muted);
-            font-weight: 600;
-            letter-spacing: 0.06em;
+            font-weight: 700;
+            letter-spacing: 0.08em;
           }
 
+          /* Linha de formulário: legível impressa e fácil de completar à mão. */
           .value {
-            border: 1px solid var(--line);
-            border-radius: 4px;
-            padding: 3px 5px;
-            min-height: 16px;
-            font-size: 9pt;
-            background: #fff;
+            min-height: 4.4mm;
+            padding: 0.3mm 1.4mm;
+            border-bottom: 0.3mm solid var(--line);
+            background: var(--panel);
+            border-radius: 1mm 1mm 0 0;
+            font-size: 8.5pt;
+            line-height: 1.35;
+            font-weight: 600;
+            color: var(--ink);
+            overflow-wrap: anywhere;
           }
 
           .value.multiline {
-            min-height: 36px;
+            min-height: 8mm;
             line-height: 1.4;
+            font-weight: 500;
           }
 
           .checkbox-group {
             display: flex;
-            gap: 8px;
+            gap: 4mm;
             align-items: center;
             flex-wrap: wrap;
-            font-size: 8pt;
+            font-size: 8.5pt;
+            font-weight: 600;
+          }
+
+          .checkbox-group > span {
+            display: inline-flex;
+            align-items: center;
           }
 
           .check {
-            width: 12px;
-            height: 12px;
-            border: 1px solid var(--ink);
+            width: 3.6mm;
+            height: 3.6mm;
+            border: 0.3mm solid var(--brand);
+            border-radius: 0.8mm;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 8pt;
-            font-weight: 700;
-            margin-right: 4px;
+            font-size: 7pt;
+            font-weight: 800;
+            margin-right: 1.5mm;
+            color: var(--brand);
+            background: #fff;
           }
 
           table {
@@ -1117,31 +1243,73 @@ export const buildPrintDocument = (
           }
 
           th, td {
-            border: 1px solid var(--line);
-            padding: 4px 6px;
+            border-bottom: 0.3mm solid var(--line);
+            padding: 0.9mm 2mm;
           }
 
           th {
-            background: #f9fafb;
+            background: var(--brand);
+            color: #fff;
             text-transform: uppercase;
-            font-size: 7.5pt;
-            letter-spacing: 0.06em;
-            color: var(--muted);
+            font-size: 6.5pt;
+            letter-spacing: 0.08em;
             text-align: left;
+          }
+
+          td {
+            font-weight: 600;
           }
 
           .text-center {
             text-align: center;
           }
 
-          .footer {
-            margin-top: 10px;
-            font-size: 8pt;
+          .signatures {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8mm;
+            margin-top: auto;
+            padding-top: 4mm;
+          }
+
+          .signature {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5mm;
+            font-size: 7pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
             color: var(--muted);
             text-align: center;
           }
 
+          .signature-line {
+            min-height: 5mm;
+            border-bottom: 0.3mm solid var(--ink);
+            font-size: 8.5pt;
+            font-weight: 600;
+            letter-spacing: 0;
+            text-transform: none;
+            color: var(--ink);
+          }
+
+          .footer {
+            margin-top: 1.5mm;
+            padding-top: 0.8mm;
+            border-top: 0.3mm solid var(--line);
+            font-size: 7pt;
+            color: var(--muted);
+            text-align: center;
+            letter-spacing: 0.04em;
+          }
+
           @media print {
+            /* A margem da folha já vem do @page. */
+            .page { padding: 0; min-height: 280mm; }
+            .section-title { margin-top: 1.2mm; }
+            .signatures { padding-top: 2mm; }
+            header { margin: 0 0 2mm; border-radius: 2mm; }
             body { background: #fff; }
           }
         </style>

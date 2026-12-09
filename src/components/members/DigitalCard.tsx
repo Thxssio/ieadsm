@@ -1,7 +1,15 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { Download, Printer, RotateCcw } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { AnimatePresence } from "framer-motion";
+import { CreditCard, Download, Printer, RotateCcw } from "lucide-react";
+import CardPopup from "@/components/members/CardPopup";
 import {
   buildCarteiraDocument,
   buildCarteiraMarkup,
@@ -101,6 +109,38 @@ export default function DigitalCard({
 }) {
   const sheets = buildCarteiraMarkup(member, qrDataUrl, settings);
 
+  // No celular, a carteirinha abre numa janela própria, em tela cheia.
+  const [isPhone, setIsPhone] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const pushedRef = useRef(false);
+
+  const openPopup = useCallback(() => {
+    setIsOpen(true);
+    // O botão voltar do celular fecha a janela em vez de sair da página.
+    window.history.pushState(null, "", window.location.href);
+    pushedRef.current = true;
+  }, []);
+
+  const closePopup = useCallback(() => {
+    if (pushedRef.current) window.history.back();
+    else setIsOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => {
+      pushedRef.current = false;
+      setIsOpen(false);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 639px)").matches;
+    setIsPhone(phone);
+    if (phone) openPopup();
+  }, [openPopup]);
+
   // A janela abre no próprio clique, sem esperar nada, para o navegador não
   // tratar como pop-up indesejado.
   const openCard = (mode: PrintMode) => {
@@ -137,15 +177,45 @@ export default function DigitalCard({
         antes de imprimir.
       </p>
 
-      <CardPreview
-        html={(responsive) =>
-          buildCarteiraDocument(sheets, {
-            mode: "preview",
-            title: cardTitle(member),
-            responsive,
-          })
-        }
-      />
+      {isPhone ? (
+        <button
+          type="button"
+          onClick={openPopup}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-4 font-semibold text-white transition hover:bg-blue-800"
+        >
+          <CreditCard className="h-5 w-5" aria-hidden="true" />
+          Abrir carteirinha
+        </button>
+      ) : (
+        <CardPreview
+          html={(responsive) =>
+            buildCarteiraDocument(sheets, {
+              mode: "preview",
+              title: cardTitle(member),
+              responsive,
+            })
+          }
+        />
+      )}
+
+      <AnimatePresence>
+        {isOpen ? (
+          <CardPopup
+            name={member.name || "Membro"}
+            html={(side) =>
+              buildCarteiraDocument(sheets, {
+                mode: "preview",
+                title: cardTitle(member),
+                responsive: true,
+                side,
+              })
+            }
+            onDownload={() => openCard("download")}
+            onPrint={() => openCard("print")}
+            onClose={closePopup}
+          />
+        ) : null}
+      </AnimatePresence>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <button

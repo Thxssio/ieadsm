@@ -341,6 +341,8 @@ export const buildCarteiraDocument = (
     title?: string;
     /** Na prévia: usa o layout de celular em telas estreitas. */
     responsive?: boolean;
+    /** Na prévia: mostra só a frente ou só o verso. */
+    side?: "front" | "back";
   }
 ) => {
   const mode = options?.mode ?? "print";
@@ -648,6 +650,11 @@ export const buildCarteiraDocument = (
             background: transparent;
             display: block;
             min-height: 0;
+          }
+
+          body.side-front .card.back,
+          body.side-back .card.front {
+            display: none;
           }
 
           body.preview .card-sheet {
@@ -1164,9 +1171,13 @@ export const buildCarteiraDocument = (
       </head>
       <body class="${
         mode === "preview"
-          ? options?.responsive
-            ? "preview"
-            : "force-desktop preview"
+          ? [
+              "preview",
+              options?.responsive ? "" : "force-desktop",
+              options?.side ? `side-${options.side}` : "",
+            ]
+              .filter(Boolean)
+              .join(" ")
           : toolbar
             ? "has-toolbar"
             : ""
