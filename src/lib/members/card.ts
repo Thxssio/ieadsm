@@ -596,6 +596,8 @@ export const buildCarteiraDocument = (
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- iPhone: não transformar CPF, RG e telefones em links. -->
+        <meta name="format-detection" content="telephone=no, date=no, email=no, address=no" />
         <title>${escapeHtml(documentTitle)}</title>
         <style>
           @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
@@ -610,6 +612,12 @@ export const buildCarteiraDocument = (
             --line: #e2e8f0;
             --card-width: 160mm; 
             --card-height: 100mm;
+          }
+
+          /* O Safari do iPhone aumenta sozinho o texto de campos largos. */
+          html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
           }
 
           * {

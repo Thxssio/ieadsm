@@ -766,6 +766,8 @@ export const buildPrintDocument = (
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- iPhone: não transformar CPF, RG e telefones em links. -->
+        <meta name="format-detection" content="telephone=no, date=no, email=no, address=no" />
         <title>Fichas de Cadastro</title>
         <meta name="pdf-login" content="${escapeHtml(meta.loginLabel)}" />
         <meta name="pdf-generated-at" content="${escapeHtml(meta.generatedAt)}" />
@@ -779,6 +781,12 @@ export const buildPrintDocument = (
             --muted: #6b7280;
             --line: #d1d5db;
             --panel: #f3f4f6;
+          }
+
+          /* O Safari do iPhone aumenta sozinho o texto de campos largos. */
+          html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
           }
 
           * {
