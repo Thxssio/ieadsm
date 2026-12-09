@@ -1,4 +1,5 @@
-export type PrintMode = "print" | "download";
+// preview: só mostra a carteirinha, sem imprimir nem baixar.
+export type PrintMode = "print" | "download" | "preview";
 
 export type CardMember = {
   id?: string;
@@ -190,6 +191,36 @@ export const buildMemberQrPayload = (member: CardMember) => {
   return JSON.stringify(payload);
 };
 
+/** Dados da carteirinha já formatados, para mostrar na tela como um cartão. */
+export const buildWalletPass = (
+  member: CardMember,
+  settings: CardSettings
+) => ({
+  cargo: formatCargo(member.cargo),
+  id: member.idInterno?.trim() || member.id || "-",
+  name: member.name?.trim() || "Membro",
+  photo: safePhoto(member.photo),
+  memberSince: formatDate(member.createdAt) || "-",
+  birthDate: formatDateShort(member.dataNascimento),
+  issuedAt: new Date().toLocaleDateString("pt-BR"),
+  estadoCivil: member.estadoCivil?.trim() || "-",
+  cpf: formatCpf(member.cpf ?? "") || "-",
+  rg: member.rg?.trim() || "-",
+  pai: member.pai?.trim() || "-",
+  mae: member.mae?.trim() || "-",
+  address: [
+    settings.locationAddress1,
+    settings.locationAddress2,
+    settings.locationCep,
+  ]
+    .filter(Boolean)
+    .join(" - "),
+  pastorName: settings.presidentSignatureName || "",
+  pastorRole: settings.presidentSignatureRole || "",
+});
+
+export type WalletPass = ReturnType<typeof buildWalletPass>;
+
 export const buildCarteiraMarkup = (
   member: CardMember,
   qrDataUrl: string,
@@ -338,6 +369,8 @@ export const buildCarteiraDocument = (
     pageSelector?: string;
     toolbar?: boolean;
     title?: string;
+    /** Na prévia: usa o layout de celular em telas estreitas. */
+    responsive?: boolean;
   }
 ) => {
   const mode = options?.mode ?? "print";
@@ -355,8 +388,10 @@ export const buildCarteiraDocument = (
     : "";
 
   const actionScript =
-    toolbar
-      ? `
+    mode === "preview"
+      ? ""
+      : toolbar
+        ? `
           const waitForImages = () => {
             const images = Array.from(document.images || []);
             return Promise.all(
@@ -465,8 +500,8 @@ export const buildCarteiraDocument = (
             closeBtn.addEventListener("click", () => window.close());
           }
         `
-      : mode === "download"
-      ? `
+        : mode === "download"
+          ? `
           const waitForImages = () => {
             const images = Array.from(document.images || []);
             return Promise.all(
@@ -491,6 +526,15 @@ export const buildCarteiraDocument = (
               }
             }
           };
+
+          const setDesktopMode = (enabled = true) => {
+            document.body.classList.toggle("force-desktop", enabled);
+          };
+
+          const waitForLayout = () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => setTimeout(resolve, 60))
+            );
 
           const exportPdf = async () => {
             try {
@@ -529,7 +573,7 @@ export const buildCarteiraDocument = (
             }, 80);
           };
         `
-      : `
+          : `
           const waitForImages = () => {
             const images = Array.from(document.images || []);
             return Promise.all(
@@ -582,6 +626,8 @@ export const buildCarteiraDocument = (
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- iPhone: não transformar CPF, RG e telefones em links. -->
+        <meta name="format-detection" content="telephone=no, date=no, email=no, address=no" />
         <title>${escapeHtml(documentTitle)}</title>
         <style>
           @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
@@ -596,6 +642,12 @@ export const buildCarteiraDocument = (
             --line: #e2e8f0;
             --card-width: 160mm; 
             --card-height: 100mm;
+          }
+
+          /* O Safari do iPhone aumenta sozinho o texto de campos largos. */
+          html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
           }
 
           * {
@@ -620,6 +672,19 @@ export const buildCarteiraDocument = (
             flex-direction: column;
             justify-content: flex-start;
             padding: 16px 0 24px;
+          }
+
+          body.preview {
+            background: transparent;
+            display: block;
+            min-height: 0;
+          }
+
+          body.preview .card-sheet {
+            width: auto;
+            height: auto;
+            padding: 4mm;
+            gap: 6mm;
           }
 
           @page {
@@ -655,19 +720,12 @@ export const buildCarteiraDocument = (
             flex-shrink: 0;
           }
 
+          /* O brilho no canto é uma camada do próprio fundo: como elemento
+             separado com "transparent", o Safari imprimia um bloco preto. */
           .card.front {
-            background: linear-gradient(140deg, #f8fafc 0%, #f0f4fa 40%, #c5d3e9 100%);
-          }
-
-          .card.front::before {
-            content: "";
-            position: absolute;
-            width: 120mm;
-            height: 120mm;
-            background: radial-gradient(circle closest-side, rgba(107, 143, 199, 0.4), transparent);
-            top: -70mm;
-            right: -40mm;
-            z-index: 0;
+            background:
+              radial-gradient(circle at calc(100% + 20mm) -10mm, rgba(107, 143, 199, 0.4) 0, rgba(107, 143, 199, 0) 60mm),
+              linear-gradient(140deg, #f8fafc 0%, #f0f4fa 40%, #c5d3e9 100%);
           }
 
           .card.front::after {
@@ -985,9 +1043,16 @@ export const buildCarteiraDocument = (
             .toolbar {
               display: none !important;
             }
+            /* Altura livre: o Safari reserva espaço para cabeçalho e rodapé
+               da impressão, e a folha de 297mm passava para uma segunda
+               página em branco. */
             .card-sheet {
               margin: 0 auto;
+              height: auto;
               page-break-after: always;
+            }
+            .card-sheet:last-child {
+              page-break-after: auto;
             }
           }
 
@@ -1073,7 +1138,7 @@ export const buildCarteiraDocument = (
 
             body:not(.force-desktop) .front-body {
               grid-template-columns: 1fr;
-              padding-bottom: 10mm;
+              padding-bottom: 18mm;
             }
 
             body:not(.force-desktop) .photo-box {
@@ -1112,7 +1177,8 @@ export const buildCarteiraDocument = (
             }
 
             body:not(.force-desktop) .front-body {
-              padding: 0 6mm 6mm;
+              /* Espaço para a faixa do rodapé do cartão. */
+              padding: 0 6mm 18mm;
             }
 
             body:not(.force-desktop) .back-header {
@@ -1126,13 +1192,21 @@ export const buildCarteiraDocument = (
         </style>
         ${downloadScripts}
       </head>
-      <body class="${toolbar ? "has-toolbar" : ""}">
+      <body class="${
+        mode === "preview"
+          ? ["preview", options?.responsive ? "" : "force-desktop"]
+              .filter(Boolean)
+              .join(" ")
+          : toolbar
+            ? "has-toolbar"
+            : ""
+      }">
         ${toolbarMarkup}
         ${sheets}
         <script>
           ${actionScript}
           ${
-            toolbar
+            toolbar || mode === "preview"
               ? ""
               : `
           window.onload = () => {

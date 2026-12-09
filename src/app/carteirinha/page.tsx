@@ -7,14 +7,11 @@ import QRCode from "qrcode";
 import { db } from "@/lib/firebase/client";
 import { useSiteSettings } from "@/lib/firebase/useSiteSettings";
 import {
-  buildCarteiraDocument,
-  buildCarteiraMarkup,
   buildMemberQrPayload,
-  resolveCarteiraTitle,
   resolvePhotoForCard,
   type CardMember,
-  type PrintMode,
 } from "@/lib/members/card";
+import DigitalCard from "@/components/members/DigitalCard";
 
 const normalizeCpf = (value: string) => value.replace(/\D/g, "");
 
@@ -40,58 +37,37 @@ export default function CarteirinhaPage() {
   const [cpfValue, setCpfValue] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [member, setMember] = useState<CardMember | null>(null);
-  const isSafari =
-    typeof navigator !== "undefined" &&
-    /Safari/.test(navigator.userAgent) &&
-    !/Chrome|Chromium|Edg|OPR|CriOS|FxiOS|Android/.test(navigator.userAgent);
 
-  const openCard = async (memberData: CardMember) => {
-    try {
-      const qrPayload = buildMemberQrPayload(memberData);
-      const qrDataUrl = await QRCode.toDataURL(qrPayload, {
-        width: 240,
-        margin: 1,
-        errorCorrectionLevel: "L",
-      });
-      const w = window.open("", "_blank");
-      if (!w) {
-        setError(
-          "Não foi possível abrir a carteirinha. Libere os pop-ups e tente novamente."
-        );
-        return;
-      }
-      const photoResolved = await resolvePhotoForCard(memberData.photo);
-      const memberWithPhoto = photoResolved
-        ? { ...memberData, photo: photoResolved }
-        : memberData;
-      const sheets = buildCarteiraMarkup(memberWithPhoto, qrDataUrl, settings);
-      const mode: PrintMode = isSafari ? "download" : "print";
-      const carteiraTitle = resolveCarteiraTitle(memberData.cargo);
-      const title = memberData.name
-        ? `${carteiraTitle} • ${memberData.name}`
-        : carteiraTitle;
-      const html = buildCarteiraDocument(sheets, {
-        mode,
-        filename: "carteira-membro",
-        pageSelector: ".card-sheet",
-        title,
-      });
-      w.document.open();
-      w.document.write(html);
-      w.document.close();
-      setNotice("Carteirinha gerada. Se não abriu, clique no botão abaixo.");
-    } catch (err) {
-      setError("Não foi possível gerar a carteirinha agora.");
-    }
+  // Dados prontos para a carteirinha (QR code e foto já carregados), para
+  // que "Baixar PDF" abra a janela no próprio clique, sem bloqueio de pop-up.
+  const [card, setCard] = useState<{
+    member: CardMember;
+    qrDataUrl: string;
+  } | null>(null);
+
+  const prepareCard = async (memberData: CardMember) => {
+    const qrDataUrl = await QRCode.toDataURL(buildMemberQrPayload(memberData), {
+      width: 240,
+      margin: 1,
+      errorCorrectionLevel: "L",
+    });
+    const photo = await resolvePhotoForCard(memberData.photo);
+    setCard({
+      member: photo ? { ...memberData, photo } : memberData,
+      qrDataUrl,
+    });
+  };
+
+  const reset = () => {
+    setCard(null);
+    setCpfValue("");
+    setError("");
   };
 
   const handleLookup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-    setNotice("");
-    setMember(null);
+    setCard(null);
 
     if (!db) {
       setError("Firebase não configurado.");
@@ -130,8 +106,7 @@ export default function CarteirinhaPage() {
       const docSnap = snap.docs[0];
       const data = docSnap.data() as CardMember;
       const found = { id: docSnap.id, ...data };
-      setMember(found);
-      await openCard(found);
+      await prepareCard(found);
     } catch (err) {
       setError("Não foi possível localizar o cadastro. Tente novamente.");
     } finally {
@@ -156,7 +131,8 @@ export default function CarteirinhaPage() {
                 Consultar carteirinha
               </h1>
               <p className="text-sm text-slate-500 mt-1">
-                Informe seu CPF para gerar a sua carteirinha.
+                Informe seu CPF para ver a sua carteirinha digital e baixar em
+                PDF.
               </p>
             </div>
             <Link
@@ -185,15 +161,9 @@ export default function CarteirinhaPage() {
               disabled={loading}
               className="w-full rounded-xl bg-blue-600 text-white font-semibold py-3 transition hover:bg-blue-700 disabled:opacity-70 disabled:cursor-wait"
             >
-              {loading ? "Buscando..." : "Gerar carteirinha"}
+              {loading ? "Buscando..." : "Ver carteirinha"}
             </button>
           </form>
-
-          {notice ? (
-            <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-              {notice}
-            </div>
-          ) : null}
 
           {error ? (
             <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -201,23 +171,14 @@ export default function CarteirinhaPage() {
             </div>
           ) : null}
 
-          {member ? (
-            <div className="mt-6 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-              <p className="text-sm text-slate-600">
-                Encontramos o cadastro de{" "}
-                <strong className="text-slate-900">
-                  {member.name || "Membro"}
-                </strong>
-                .
-              </p>
-              <button
-                type="button"
-                onClick={() => openCard(member)}
-                className="mt-3 inline-flex items-center justify-center rounded-full border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 transition"
-              >
-                Gerar novamente
-              </button>
-            </div>
+          {card ? (
+            <DigitalCard
+              member={card.member}
+              qrDataUrl={card.qrDataUrl}
+              settings={settings}
+              onReset={reset}
+              onError={setError}
+            />
           ) : null}
         </div>
       </div>

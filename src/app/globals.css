@@ -39,6 +39,17 @@
 
 html {
   scroll-behavior: smooth;
+  /* Sem zoom com dois toques (o zoom de pinça continua). */
+  touch-action: manipulation;
+}
+
+/* No iPhone, campo com letra menor que 16px dá zoom na página ao tocar. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* clip, e não hidden: hidden no body impede position: sticky. */
