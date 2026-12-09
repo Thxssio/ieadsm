@@ -7,9 +7,12 @@ import { Download, Printer, RefreshCw, X } from "lucide-react";
 import type { WalletPass } from "@/lib/members/card";
 
 // Em pé, o cartão é alto como um passe da Wallet; deitado, tem o formato de
-// um cartão de crédito. Proporção = altura / largura.
-const TALL = { ratio: 1.5, maxWidth: 400 };
-const WIDE = { ratio: 1 / 1.586, maxWidth: 620 };
+// um cartão de crédito. O cartão é montado nessa largura e depois reduzido ou
+// ampliado inteiro para caber na tela, então nada fica cortado mesmo com a
+// letra maior do iPhone. ratio = altura mínima / largura.
+const TALL = { width: 340, ratio: 1.4 };
+const WIDE = { width: 560, ratio: 1 / 1.586 };
+const MAX_SCALE = 1.2;
 
 type Side = "front" | "back";
 
@@ -43,7 +46,7 @@ function Brand() {
         className="h-9 w-9 shrink-0 object-contain"
       />
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-[1.05rem] font-bold">Assembleia de Deus</p>
+        <p className="text-[1rem] font-bold">Assembleia de Deus</p>
         <p className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-blue-200/80">
           Santa Maria · RS
         </p>
@@ -130,7 +133,7 @@ function Front({
         </div>
         <div className="flex shrink-0 flex-col items-end justify-between">
           <Field label="Cargo" value={pass.cargo} align="right" />
-          <Qr src={qrDataUrl} size="min(8.5rem, 30vh)" />
+          <Qr src={qrDataUrl} size="8.5rem" />
         </div>
       </div>
     );
@@ -147,8 +150,8 @@ function Front({
         <Photo pass={pass} className="h-[5.5rem] w-[4.4rem]" />
       </div>
       <div className="mt-5">{fields}</div>
-      <div className="mt-auto flex justify-center pt-4">
-        <Qr src={qrDataUrl} size="min(9.5rem, 32vh)" />
+      <div className="mt-auto flex justify-center pt-5">
+        <Qr src={qrDataUrl} size="9.5rem" />
       </div>
     </div>
   );
@@ -222,7 +225,10 @@ export default function CardPopup({
   const closeRef = useRef<HTMLButtonElement>(null);
   const [side, setSide] = useState<Side>("front");
   const [wide, setWide] = useState(false);
-  const [width, setWidth] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [free, setFree] = useState({ width: 0, height: 0 });
+  const [cardHeight, setCardHeight] = useState(0);
+  const shape = wide ? WIDE : TALL;
 
   // Deitado ou em pé, conforme a tela.
   useLayoutEffect(() => {
@@ -232,33 +238,44 @@ export default function CardPopup({
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  // Maior cartão que cabe no espaço livre, sem mudar a proporção.
+  // Espaço livre para o cartão.
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const shape = wide ? WIDE : TALL;
     const fit = () => {
       const style = getComputedStyle(el);
-      const freeWidth =
-        el.clientWidth -
-        parseFloat(style.paddingLeft) -
-        parseFloat(style.paddingRight);
-      const freeHeight =
-        el.clientHeight -
-        parseFloat(style.paddingTop) -
-        parseFloat(style.paddingBottom);
-      setWidth(
-        Math.max(
-          0,
-          Math.min(shape.maxWidth, freeWidth, freeHeight / shape.ratio)
-        )
-      );
+      setFree({
+        width:
+          el.clientWidth -
+          parseFloat(style.paddingLeft) -
+          parseFloat(style.paddingRight),
+        height:
+          el.clientHeight -
+          parseFloat(style.paddingTop) -
+          parseFloat(style.paddingBottom),
+      });
     };
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(el);
     return () => observer.disconnect();
   }, [wide]);
+
+  // Altura do cartão na largura de montagem (muda com a letra e o nome).
+  useLayoutEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const measure = () => setCardHeight(el.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [wide]);
+
+  const scale =
+    cardHeight && free.width > 0 && free.height > 0
+      ? Math.min(MAX_SCALE, free.width / shape.width, free.height / cardHeight)
+      : 0;
 
   // Página parada por trás e Esc fecha (o voltar do celular também fecha).
   useEffect(() => {
@@ -277,9 +294,8 @@ export default function CardPopup({
   }, [onClose]);
 
   const flip = () => setSide(side === "front" ? "back" : "front");
-  const ratio = wide ? WIDE.ratio : TALL.ratio;
   const face =
-    "absolute inset-0 overflow-hidden rounded-[1.4rem] bg-[radial-gradient(120%_70%_at_100%_0%,#1d4f9e_0%,transparent_60%),linear-gradient(160deg,#0b3576_0%,#001d47_75%)] text-white shadow-[0_30px_80px_-20px_rgba(52,99,173,0.55)] ring-1 ring-white/15 [-webkit-backface-visibility:hidden] [backface-visibility:hidden]";
+    "relative overflow-hidden rounded-[1.4rem] [grid-area:1/1] bg-[radial-gradient(120%_70%_at_100%_0%,#1d4f9e_0%,transparent_60%),linear-gradient(160deg,#0b3576_0%,#001d47_75%)] text-white shadow-[0_30px_80px_-20px_rgba(52,99,173,0.55)] ring-1 ring-white/15 [-webkit-backface-visibility:hidden] [backface-visibility:hidden]";
 
   return createPortal(
     <motion.div
@@ -306,44 +322,55 @@ export default function CardPopup({
 
       <div
         ref={stageRef}
-        className={`relative flex min-h-0 min-w-0 flex-1 items-center justify-center [perspective:1600px] ${
+        className={`relative flex min-h-0 min-w-0 flex-1 [perspective:1600px] ${
           wide
-            ? "py-4 pl-[max(1rem,env(safe-area-inset-left))] pr-2"
-            : "px-4 pb-2 pt-[max(3.75rem,calc(env(safe-area-inset-top)+3rem))]"
+            ? "items-center justify-center py-4 pl-[max(1rem,env(safe-area-inset-left))] pr-2"
+            : "items-center justify-center px-4 pb-2 pt-[max(3.75rem,calc(env(safe-area-inset-top)+3rem))]"
         }`}
       >
-        <motion.div
+        <div
           className="relative shrink-0"
           style={{
-            width,
-            height: width * ratio,
-            visibility: width ? "visible" : "hidden",
+            width: shape.width * scale,
+            height: cardHeight * scale,
+            visibility: scale ? "visible" : "hidden",
           }}
-          initial={reduceMotion ? false : { y: "70vh" }}
-          animate={{ y: 0 }}
-          exit={reduceMotion ? undefined : { y: "70vh" }}
-          transition={{ type: "spring", stiffness: 170, damping: 24 }}
         >
-          <motion.button
-            type="button"
-            onClick={flip}
-            aria-label={side === "front" ? "Ver o verso" : "Ver a frente"}
-            className="absolute inset-0 text-left [transform-style:preserve-3d]"
-            animate={{ rotateY: side === "front" ? 0 : 180 }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { type: "spring", stiffness: 140, damping: 18 }
-            }
+          <motion.div
+            ref={cardRef}
+            className="absolute left-0 top-0"
+            style={{
+              width: shape.width,
+              scale: scale || 1,
+              transformOrigin: "0 0",
+            }}
+            initial={reduceMotion ? false : { y: "70vh" }}
+            animate={{ y: 0 }}
+            exit={reduceMotion ? undefined : { y: "70vh" }}
+            transition={{ type: "spring", stiffness: 170, damping: 24 }}
           >
-            <div className={face}>
-              <Front pass={pass} qrDataUrl={qrDataUrl} wide={wide} />
-            </div>
-            <div className={face} style={{ transform: "rotateY(180deg)" }}>
-              <Back pass={pass} wide={wide} />
-            </div>
-          </motion.button>
-        </motion.div>
+            <motion.button
+              type="button"
+              onClick={flip}
+              aria-label={side === "front" ? "Ver o verso" : "Ver a frente"}
+              className="grid w-full text-left [transform-style:preserve-3d]"
+              style={{ minHeight: shape.width * shape.ratio }}
+              animate={{ rotateY: side === "front" ? 0 : 180 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 140, damping: 18 }
+              }
+            >
+              <div className={face}>
+                <Front pass={pass} qrDataUrl={qrDataUrl} wide={wide} />
+              </div>
+              <div className={face} style={{ transform: "rotateY(180deg)" }}>
+                <Back pass={pass} wide={wide} />
+              </div>
+            </motion.button>
+          </motion.div>
+        </div>
       </div>
 
       <div
