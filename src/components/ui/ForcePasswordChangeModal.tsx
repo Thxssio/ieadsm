@@ -5,6 +5,7 @@ import { updatePassword } from "firebase/auth";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { db } from "@/lib/firebase/client";
+import { friendlyError } from "@/lib/firebase/errors";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 export default function ForcePasswordChangeModal() {
@@ -57,13 +58,10 @@ export default function ForcePasswordChangeModal() {
       setMustChangePassword(false);
       setNewPassword("");
       setConfirmPassword("");
-    } catch (err: any) {
-      const code = err?.code || "";
-      const message =
-        code === "auth/requires-recent-login"
-          ? "Faça login novamente para atualizar sua senha."
-          : err?.message || "Não foi possível atualizar a senha.";
-      setPasswordError(message);
+    } catch (err) {
+      setPasswordError(
+        friendlyError(err, "Não foi possível atualizar a senha.")
+      );
     } finally {
       setChangingPassword(false);
     }

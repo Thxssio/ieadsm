@@ -11,7 +11,8 @@ import {
   X, 
   Mail, 
   Loader2, 
-  ShieldCheck 
+  ShieldCheck,
+  AlertCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
@@ -218,8 +219,14 @@ export default function LoginModal({
 
             {/* Feedback Messages */}
             {loginError && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-100 text-red-600 text-xs flex items-center gap-2 animate-in slide-in-from-top-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-red-50 border border-red-100 text-red-700 text-sm leading-snug flex items-start gap-2 animate-in slide-in-from-top-1"
+              >
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-red-500"
+                  aria-hidden="true"
+                />
                 {loginError}
               </div>
             )}

@@ -21,6 +21,7 @@ import {
   Calendar,
   Monitor
 } from "lucide-react";
+import { friendlyError } from "@/lib/firebase/errors";
 
 // --- Tipos ---
 type UserRow = {
@@ -111,7 +112,7 @@ export default function AdminUsersPage() {
       if (!res.ok) throw new Error(data?.error || "Erro ao buscar dados");
       setUsers(data.users || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro desconhecido.");
+      setError(friendlyError(err, "Erro desconhecido."));
     } finally {
       setLoading(false);
     }
@@ -181,7 +182,7 @@ export default function AdminUsersPage() {
       });
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Erro ao criar usuário.";
+        friendlyError(err, "Erro ao criar usuário.");
       setError(message);
       pushToast({
         type: "error",
@@ -216,9 +217,7 @@ export default function AdminUsersPage() {
       });
     } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Não foi possível excluir o usuário.";
+        friendlyError(err, "Não foi possível excluir o usuário.");
       pushToast({
         type: "error",
         title: "Falha ao excluir usuário",

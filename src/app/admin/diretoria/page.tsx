@@ -20,6 +20,7 @@ import { useToast } from "@/components/ui/Toast";
 import { db, storage } from "@/lib/firebase/client";
 import { deleteStorageObject } from "@/lib/firebase/storageUtils";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { friendlyError } from "@/lib/firebase/errors";
 
 type BoardMemberDoc = {
   id: string;
@@ -167,7 +168,7 @@ export default function AdminBoardPage() {
           ? "Falha ao atualizar membro"
           : "Falha ao adicionar membro",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setSaving(false);
@@ -222,7 +223,7 @@ export default function AdminBoardPage() {
         type: "error",
         title: "Falha ao enviar a foto",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setUploading(false);
@@ -268,7 +269,7 @@ export default function AdminBoardPage() {
         type: "error",
         title: "Falha ao excluir membro",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     }
   };

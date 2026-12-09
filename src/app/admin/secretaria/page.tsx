@@ -45,6 +45,7 @@ import {
 } from "@/lib/members/card";
 import { buildFichaMarkup, buildPrintDocument } from "@/lib/members/ficha";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { friendlyError } from "@/lib/firebase/errors";
 
 // --- Types ---
 type ChildInfo = {
@@ -352,9 +353,7 @@ export default function SecretariaPage() {
         }
       } catch (error) {
         setScannerError(
-          error instanceof Error
-            ? error.message
-            : "Não foi possível acessar a câmera."
+          friendlyError(error, "Não foi possível acessar a câmera.")
         );
         setScannerLoading(false);
         return;
