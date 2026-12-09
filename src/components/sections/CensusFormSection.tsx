@@ -27,12 +27,11 @@ import { useSiteSettings } from "@/lib/firebase/useSiteSettings";
 import { useCongregations } from "@/lib/firebase/useCongregations";
 import { deleteStorageObject } from "@/lib/firebase/storageUtils";
 import {
-  buildCarteiraDocument,
-  buildCarteiraMarkup,
   buildMemberQrPayload,
   resolvePhotoForCard,
-  type PrintMode,
+  type CardMember,
 } from "@/lib/members/card";
+import DigitalCard from "@/components/members/DigitalCard";
 
 type ChildInfo = {
   name: string;
@@ -325,7 +324,10 @@ export default function CensusFormSection({
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
-  const [cardNotice, setCardNotice] = useState("");
+  const [card, setCard] = useState<{
+    member: CardMember;
+    qrDataUrl: string;
+  } | null>(null);
   const [cardError, setCardError] = useState("");
   const [submittedId, setSubmittedId] = useState("");
   const [lastSubmittedMember, setLastSubmittedMember] = useState<
@@ -356,10 +358,6 @@ export default function CensusFormSection({
   const [lastCepLookup, setLastCepLookup] = useState("");
   const [isEditingExisting, setIsEditingExisting] = useState(false);
   const [existingDocId, setExistingDocId] = useState<string | null>(null);
-  const isSafari =
-    typeof navigator !== "undefined" &&
-    /Safari/.test(navigator.userAgent) &&
-    !/Chrome|Chromium|Edg|OPR|CriOS|FxiOS|Android/.test(navigator.userAgent);
 
   const congregationOptions = useMemo(() => {
     const setorSelecionado = form.setor.trim();
@@ -660,42 +658,22 @@ export default function CensusFormSection({
     node.focus();
   };
 
+  // A carteirinha aparece na própria página (no celular, em tela cheia), sem
+  // abrir janela nova.
   const openMemberCard = async (
-    memberForCard: CensusFormState & { createdAt?: string },
-    targetWindow?: Window | null
+    memberForCard: CensusFormState & { createdAt?: string }
   ) => {
     try {
-      const qrPayload = buildMemberQrPayload(memberForCard);
-      const qrDataUrl = await QRCode.toDataURL(qrPayload, {
-        width: 240,
-        margin: 1,
-        errorCorrectionLevel: "L",
-      });
-      const w = targetWindow && !targetWindow.closed ? targetWindow : window.open("", "_blank");
-      if (!w) {
-        setCardError(
-          "Censo enviado, mas não foi possível abrir a carteirinha. Libere os pop-ups e tente novamente."
-        );
-        return;
-      }
-      const photoResolved = await resolvePhotoForCard(memberForCard.photo);
-      const memberWithPhoto = photoResolved
-        ? { ...memberForCard, photo: photoResolved }
-        : memberForCard;
-      const sheets = buildCarteiraMarkup(memberWithPhoto, qrDataUrl, settings);
-      const mode: PrintMode = isSafari ? "download" : "print";
-      const html = buildCarteiraDocument(sheets, {
-        mode,
-        filename: "carteira-membro",
-        pageSelector: ".card-sheet",
-      });
-      w.document.open();
-      w.document.write(html);
-      w.document.close();
-      setCardNotice(
-        "Carteirinha gerada automaticamente. Se não abriu, use o botão Carteirinha no topo."
+      const qrDataUrl = await QRCode.toDataURL(
+        buildMemberQrPayload(memberForCard),
+        { width: 240, margin: 1, errorCorrectionLevel: "L" }
       );
-    } catch (err) {
+      const photo = await resolvePhotoForCard(memberForCard.photo);
+      setCard({
+        member: photo ? { ...memberForCard, photo } : memberForCard,
+        qrDataUrl,
+      });
+    } catch {
       setCardError(
         "Censo enviado, mas não foi possível gerar a carteirinha agora."
       );
@@ -708,7 +686,7 @@ export default function CensusFormSection({
     setSuccess(false);
     setSubmittedId("");
     setUploadError("");
-    setCardNotice("");
+    setCard(null);
     setCardError("");
     setLastSubmittedMember(null);
 
@@ -756,20 +734,6 @@ export default function CensusFormSection({
       setError("Informe o tipo de registro em 'Outros'.");
       focusField(registroTipoOutroRef);
       return;
-    }
-
-    let popupWindow: Window | null = null;
-    try {
-      popupWindow = window.open("", "_blank");
-      if (popupWindow) {
-        popupWindow.document.open();
-        popupWindow.document.write(
-          "<!doctype html><html><head><meta charset='utf-8' /><title>Carteirinha</title></head><body style='font-family:Arial,sans-serif;padding:24px;'><strong>Gerando carteirinha...</strong><p>Aguarde um instante.</p></body></html>"
-        );
-        popupWindow.document.close();
-      }
-    } catch {
-      popupWindow = null;
     }
 
     setSaving(true);
@@ -875,13 +839,10 @@ export default function CensusFormSection({
       setSuccess(true);
       setSubmittedId(internalId);
       setLastSubmittedMember(memberForCard);
-      void openMemberCard(memberForCard, popupWindow);
+      void openMemberCard(memberForCard);
     } catch (err) {
       console.error("Censo submit failed", err);
       setError("Não foi possível enviar o censo. Tente novamente.");
-      if (popupWindow && !popupWindow.closed) {
-        popupWindow.close();
-      }
     } finally {
       setSaving(false);
     }
@@ -950,10 +911,13 @@ export default function CensusFormSection({
               </div>
             ) : null}
 
-            {cardNotice ? (
-              <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-                {cardNotice}
-              </div>
+            {card ? (
+              <DigitalCard
+                member={card.member}
+                qrDataUrl={card.qrDataUrl}
+                settings={settings}
+                onError={setCardError}
+              />
             ) : null}
 
             {cardError ? (

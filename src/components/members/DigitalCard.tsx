@@ -101,12 +101,15 @@ export default function DigitalCard({
   settings,
   onReset,
   onError,
+  resetLabel = "Consultar outro CPF",
 }: {
   member: CardMember;
   qrDataUrl: string;
   settings: CardSettings;
-  onReset: () => void;
+  onReset?: () => void;
   onError: (message: string) => void;
+  /** Texto do botão de voltar; sem ele, o botão não aparece. */
+  resetLabel?: string;
 }) {
   const sheets = buildCarteiraMarkup(member, qrDataUrl, settings);
 
@@ -142,19 +145,29 @@ export default function DigitalCard({
     if (phone) openPopup();
   }, [openPopup]);
 
-  // A janela abre no próprio clique, sem esperar nada, para o navegador não
-  // tratar como pop-up indesejado.
+  // Gera o PDF ou imprime numa moldura escondida na própria página, sem abrir
+  // janela nova (o celular costuma bloquear).
   const openCard = (mode: PrintMode) => {
-    const w = window.open("", "_blank");
-    if (!w) {
-      onError(
-        "O navegador bloqueou a nova janela. Libere os pop-ups deste site e tente de novo."
-      );
+    onError("");
+    document.getElementById("carteirinha-saida")?.remove();
+    const frame = document.createElement("iframe");
+    frame.id = "carteirinha-saida";
+    frame.title = "Carteirinha para impressão";
+    frame.setAttribute("aria-hidden", "true");
+    frame.tabIndex = -1;
+    // Largura de folha A4, fora da tela: o cartão precisa de espaço para o
+    // layout de impressão.
+    frame.style.cssText =
+      "position:fixed;left:-10000px;top:0;width:820px;height:1160px;border:0;opacity:0;pointer-events:none;";
+    document.body.appendChild(frame);
+    const doc = frame.contentDocument;
+    if (!doc) {
+      frame.remove();
+      onError("Não foi possível preparar a carteirinha. Tente de novo.");
       return;
     }
-    onError("");
-    w.document.open();
-    w.document.write(
+    doc.open();
+    doc.write(
       buildCarteiraDocument(sheets, {
         mode,
         filename: "carteira-membro",
@@ -162,7 +175,7 @@ export default function DigitalCard({
         title: cardTitle(member),
       })
     );
-    w.document.close();
+    doc.close();
   };
 
   return (
@@ -229,14 +242,16 @@ export default function DigitalCard({
           Imprimir
         </button>
       </div>
-      <button
-        type="button"
-        onClick={onReset}
-        className="mx-auto mt-4 flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700"
-      >
-        <RotateCcw className="h-4 w-4" aria-hidden="true" />
-        Consultar outro CPF
-      </button>
+      {onReset ? (
+        <button
+          type="button"
+          onClick={onReset}
+          className="mx-auto mt-4 flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700"
+        >
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          {resetLabel}
+        </button>
+      ) : null}
     </section>
   );
 }
