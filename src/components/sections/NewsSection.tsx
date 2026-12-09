@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { AnimatePresence } from "framer-motion";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { useSiteSettings } from "@/lib/firebase/useSiteSettings";
 import Reveal from "@/components/motion/Reveal";
 import Tilt from "@/components/motion/Tilt";
-import NewsModal from "@/components/ui/NewsModal";
+import NewsReader, {
+  type Origin,
+  type ReaderPost,
+} from "@/components/news/NewsReader";
 
 export type NewsPost = {
   id: string;
@@ -48,7 +52,12 @@ export default function NewsSection() {
   const { settings } = useSiteSettings();
   const [posts, setPosts] = useState<NewsPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedPost, setSelectedPost] = useState<NewsPost | null>(null);
+  const [reading, setReading] = useState<{
+    id: string;
+    origin: Origin | null;
+  } | null>(null);
+  // A leitura aberta ganhou uma entrada no histórico: voltar fecha.
+  const pushedRef = useRef(false);
 
   useEffect(() => {
     if (!db) {
@@ -73,6 +82,71 @@ export default function NewsSection() {
   }, []);
 
   const visiblePosts = useMemo(() => posts.slice(0, 6), [posts]);
+
+  // Link compartilhado (/?noticia=id) abre a notícia direto.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("noticia");
+    if (id && posts.some((post) => post.id === id)) {
+      setReading({ id, origin: null });
+    }
+  }, [posts]);
+
+  useEffect(() => {
+    const onPop = () => {
+      pushedRef.current = false;
+      setReading(null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const show = (id: string, origin: Origin | null) => {
+    setReading({ id, origin });
+    const url = `/?noticia=${encodeURIComponent(id)}`;
+    if (pushedRef.current) window.history.replaceState(null, "", url);
+    else {
+      window.history.pushState(null, "", url);
+      pushedRef.current = true;
+    }
+  };
+
+  const open = (post: NewsPost, from: Element) => {
+    const image = from.closest("article")?.querySelector("[data-news-image]");
+    const rect = image?.getBoundingClientRect();
+    show(
+      post.id,
+      rect
+        ? {
+            top: rect.top,
+            left: rect.left,
+            right: window.innerWidth - rect.right,
+            bottom: window.innerHeight - rect.bottom,
+          }
+        : null
+    );
+  };
+
+  const close = useCallback(() => {
+    if (pushedRef.current) {
+      window.history.back();
+      return;
+    }
+    window.history.replaceState(null, "", "/");
+    setReading(null);
+  }, []);
+
+  const toReader = (post: NewsPost): ReaderPost => ({
+    ...post,
+    image: safeImage(post.image) || "/capa.png",
+  });
+  const index = reading
+    ? posts.findIndex((post) => post.id === reading.id)
+    : -1;
+  const current = index >= 0 ? posts[index] : null;
+  const next =
+    index >= 0 && visiblePosts.length > 1
+      ? visiblePosts[(index + 1) % visiblePosts.length]
+      : undefined;
 
   if (loading || visiblePosts.length === 0) {
     return <span id="noticias" className="block h-0 scroll-mt-16" />;
@@ -101,7 +175,8 @@ export default function NewsSection() {
                 <button
                   type="button"
                   aria-label={`Ler notícia: ${post.title}`}
-                  onClick={() => setSelectedPost(post)}
+                  data-news-image
+                  onClick={(event) => open(post, event.currentTarget)}
                   className="relative block aspect-[5/4] w-full overflow-hidden rounded-[2rem] bg-brand"
                 >
                   <Image
@@ -126,7 +201,7 @@ export default function NewsSection() {
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => setSelectedPost(post)}
+                  onClick={(event) => open(post, event.currentTarget)}
                   className="mt-8 rounded-full border border-white/30 px-7 py-3.5 font-bold transition-colors hover:border-ember hover:bg-ember hover:text-night"
                 >
                   Ler notícia
@@ -136,15 +211,18 @@ export default function NewsSection() {
           </Reveal>
         ))}
       </div>
-      <NewsModal
-        open={Boolean(selectedPost)}
-        onClose={() => setSelectedPost(null)}
-        title={selectedPost?.title ?? ""}
-        date={formatDate(selectedPost?.createdAt)}
-        image={safeImage(selectedPost?.image) || "/capa.png"}
-        content={selectedPost?.content}
-        excerpt={selectedPost?.excerpt}
-      />
+      <AnimatePresence>
+        {current && reading ? (
+          <NewsReader
+            key="leitura"
+            post={toReader(current)}
+            origin={reading.origin}
+            next={next && next.id !== current.id ? toReader(next) : undefined}
+            onNext={() => next && show(next.id, reading.origin)}
+            onClose={close}
+          />
+        ) : null}
+      </AnimatePresence>
     </section>
   );
 }
