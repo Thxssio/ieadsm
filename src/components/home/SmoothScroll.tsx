@@ -116,6 +116,14 @@ export default function SmoothScroll() {
     for (const name of controls) window.addEventListener(name, pause, options);
     window.addEventListener("pointermove", onMouse, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
+    // Janela em tela cheia (leitura de notícia): a página para por trás.
+    const onLock = (event: Event) => {
+      if ((event as CustomEvent<boolean>).detail) {
+        pause();
+        lenis.stop();
+      } else lenis.start();
+    };
+    window.addEventListener("page-lock", onLock);
     waitForIdle();
 
     return () => {
@@ -125,6 +133,7 @@ export default function SmoothScroll() {
         window.removeEventListener(name, pause, options);
       window.removeEventListener("pointermove", onMouse);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("page-lock", onLock);
       steps.destroy();
       lenis.destroy();
     };
