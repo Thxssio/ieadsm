@@ -191,6 +191,36 @@ export const buildMemberQrPayload = (member: CardMember) => {
   return JSON.stringify(payload);
 };
 
+/** Dados da carteirinha já formatados, para mostrar na tela como um cartão. */
+export const buildWalletPass = (
+  member: CardMember,
+  settings: CardSettings
+) => ({
+  cargo: formatCargo(member.cargo),
+  id: member.idInterno?.trim() || member.id || "-",
+  name: member.name?.trim() || "Membro",
+  photo: safePhoto(member.photo),
+  memberSince: formatDate(member.createdAt) || "-",
+  birthDate: formatDateShort(member.dataNascimento),
+  issuedAt: new Date().toLocaleDateString("pt-BR"),
+  estadoCivil: member.estadoCivil?.trim() || "-",
+  cpf: formatCpf(member.cpf ?? "") || "-",
+  rg: member.rg?.trim() || "-",
+  pai: member.pai?.trim() || "-",
+  mae: member.mae?.trim() || "-",
+  address: [
+    settings.locationAddress1,
+    settings.locationAddress2,
+    settings.locationCep,
+  ]
+    .filter(Boolean)
+    .join(" - "),
+  pastorName: settings.presidentSignatureName || "",
+  pastorRole: settings.presidentSignatureRole || "",
+});
+
+export type WalletPass = ReturnType<typeof buildWalletPass>;
+
 export const buildCarteiraMarkup = (
   member: CardMember,
   qrDataUrl: string,
@@ -341,8 +371,6 @@ export const buildCarteiraDocument = (
     title?: string;
     /** Na prévia: usa o layout de celular em telas estreitas. */
     responsive?: boolean;
-    /** Na prévia: mostra só a frente ou só o verso. */
-    side?: "front" | "back";
   }
 ) => {
   const mode = options?.mode ?? "print";
@@ -650,11 +678,6 @@ export const buildCarteiraDocument = (
             background: transparent;
             display: block;
             min-height: 0;
-          }
-
-          body.side-front .card.back,
-          body.side-back .card.front {
-            display: none;
           }
 
           body.preview .card-sheet {
@@ -1171,11 +1194,7 @@ export const buildCarteiraDocument = (
       </head>
       <body class="${
         mode === "preview"
-          ? [
-              "preview",
-              options?.responsive ? "" : "force-desktop",
-              options?.side ? `side-${options.side}` : "",
-            ]
+          ? ["preview", options?.responsive ? "" : "force-desktop"]
               .filter(Boolean)
               .join(" ")
           : toolbar

@@ -13,6 +13,7 @@ import CardPopup from "@/components/members/CardPopup";
 import {
   buildCarteiraDocument,
   buildCarteiraMarkup,
+  buildWalletPass,
   resolveCarteiraTitle,
   type CardMember,
   type CardSettings,
@@ -201,15 +202,8 @@ export default function DigitalCard({
       <AnimatePresence>
         {isOpen ? (
           <CardPopup
-            name={member.name || "Membro"}
-            html={(side) =>
-              buildCarteiraDocument(sheets, {
-                mode: "preview",
-                title: cardTitle(member),
-                responsive: true,
-                side,
-              })
-            }
+            pass={buildWalletPass(member, settings)}
+            qrDataUrl={qrDataUrl}
             onDownload={() => openCard("download")}
             onPrint={() => openCard("print")}
             onClose={closePopup}
