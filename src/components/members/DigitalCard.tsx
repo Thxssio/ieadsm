@@ -140,7 +140,10 @@ export default function DigitalCard({
   }, []);
 
   useEffect(() => {
-    const phone = window.matchMedia("(max-width: 639px)").matches;
+    // Celular em pé ou deitado.
+    const phone = window.matchMedia(
+      "(max-width: 639px), (max-height: 500px)"
+    ).matches;
     setIsPhone(phone);
     if (phone) openPopup();
   }, [openPopup]);
