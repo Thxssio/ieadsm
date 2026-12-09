@@ -230,12 +230,18 @@ export default function CardPopup({
   const [cardHeight, setCardHeight] = useState(0);
   const shape = wide ? WIDE : TALL;
 
-  // Deitado ou em pé, conforme a tela.
+  // Deitado ou em pé. No iPhone, as medidas da janela ainda são as antigas
+  // quando o aviso de giro chega; a consulta de orientação já vem certa.
   useLayoutEffect(() => {
-    const check = () => setWide(window.innerWidth > window.innerHeight);
+    const query = window.matchMedia("(orientation: landscape)");
+    const check = () => setWide(query.matches);
     check();
+    query.addEventListener("change", check);
     window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
+    return () => {
+      query.removeEventListener("change", check);
+      window.removeEventListener("resize", check);
+    };
   }, []);
 
   // Espaço livre para o cartão.
@@ -336,40 +342,44 @@ export default function CardPopup({
             visibility: scale ? "visible" : "hidden",
           }}
         >
-          <motion.div
-            ref={cardRef}
-            className="absolute left-0 top-0"
+          {/* A redução fica num bloco próprio, separada da animação. */}
+          <div
+            className="absolute left-0 top-0 origin-top-left"
             style={{
               width: shape.width,
-              scale: scale || 1,
-              transformOrigin: "0 0",
+              transform: `scale(${scale || 1})`,
             }}
-            initial={reduceMotion ? false : { y: "70vh" }}
-            animate={{ y: 0 }}
-            exit={reduceMotion ? undefined : { y: "70vh" }}
-            transition={{ type: "spring", stiffness: 170, damping: 24 }}
           >
-            <motion.button
-              type="button"
-              onClick={flip}
-              aria-label={side === "front" ? "Ver o verso" : "Ver a frente"}
-              className="grid w-full text-left [transform-style:preserve-3d]"
-              style={{ minHeight: shape.width * shape.ratio }}
-              animate={{ rotateY: side === "front" ? 0 : 180 }}
-              transition={
-                reduceMotion
-                  ? { duration: 0 }
-                  : { type: "spring", stiffness: 140, damping: 18 }
-              }
+            <motion.div
+              ref={cardRef}
+              style={{ width: shape.width }}
+              initial={reduceMotion ? false : { y: "70vh" }}
+              animate={{ y: 0 }}
+              exit={reduceMotion ? undefined : { y: "70vh" }}
+              transition={{ type: "spring", stiffness: 170, damping: 24 }}
             >
-              <div className={face}>
-                <Front pass={pass} qrDataUrl={qrDataUrl} wide={wide} />
-              </div>
-              <div className={face} style={{ transform: "rotateY(180deg)" }}>
-                <Back pass={pass} wide={wide} />
-              </div>
-            </motion.button>
-          </motion.div>
+              <motion.button
+                type="button"
+                onClick={flip}
+                aria-label={side === "front" ? "Ver o verso" : "Ver a frente"}
+                className="grid w-full text-left [transform-style:preserve-3d]"
+                style={{ minHeight: shape.width * shape.ratio }}
+                animate={{ rotateY: side === "front" ? 0 : 180 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 140, damping: 18 }
+                }
+              >
+                <div className={face}>
+                  <Front pass={pass} qrDataUrl={qrDataUrl} wide={wide} />
+                </div>
+                <div className={face} style={{ transform: "rotateY(180deg)" }}>
+                  <Back pass={pass} wide={wide} />
+                </div>
+              </motion.button>
+            </motion.div>
+          </div>
         </div>
       </div>
 
