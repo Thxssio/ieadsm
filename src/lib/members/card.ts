@@ -720,19 +720,12 @@ export const buildCarteiraDocument = (
             flex-shrink: 0;
           }
 
+          /* O brilho no canto é uma camada do próprio fundo: como elemento
+             separado com "transparent", o Safari imprimia um bloco preto. */
           .card.front {
-            background: linear-gradient(140deg, #f8fafc 0%, #f0f4fa 40%, #c5d3e9 100%);
-          }
-
-          .card.front::before {
-            content: "";
-            position: absolute;
-            width: 120mm;
-            height: 120mm;
-            background: radial-gradient(circle closest-side, rgba(107, 143, 199, 0.4), transparent);
-            top: -70mm;
-            right: -40mm;
-            z-index: 0;
+            background:
+              radial-gradient(circle at calc(100% + 20mm) -10mm, rgba(107, 143, 199, 0.4) 0, rgba(107, 143, 199, 0) 60mm),
+              linear-gradient(140deg, #f8fafc 0%, #f0f4fa 40%, #c5d3e9 100%);
           }
 
           .card.front::after {
@@ -1050,9 +1043,16 @@ export const buildCarteiraDocument = (
             .toolbar {
               display: none !important;
             }
+            /* Altura livre: o Safari reserva espaço para cabeçalho e rodapé
+               da impressão, e a folha de 297mm passava para uma segunda
+               página em branco. */
             .card-sheet {
               margin: 0 auto;
+              height: auto;
               page-break-after: always;
+            }
+            .card-sheet:last-child {
+              page-break-after: auto;
             }
           }
 
