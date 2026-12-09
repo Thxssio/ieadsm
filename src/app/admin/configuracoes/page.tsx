@@ -10,6 +10,7 @@ import { db } from "@/lib/firebase/client";
 import { useSiteSettings } from "@/lib/firebase/useSiteSettings";
 import { defaultSiteSettings, type SiteSettings } from "@/data/siteContent";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { friendlyError } from "@/lib/firebase/errors";
 
 export default function AdminSettingsPage() {
   const router = useRouter();
@@ -57,7 +58,7 @@ export default function AdminSettingsPage() {
         type: "error",
         title: "Falha ao salvar configurações",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setSaving(false);

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { friendlyError } from "@/lib/firebase/errors";
 
 const getToken = (request: NextRequest) => {
   const header = request.headers.get("authorization") || "";
@@ -117,7 +118,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ user });
   } catch (error) {
     return NextResponse.json(
-      { error: "Não foi possível criar o usuário." },
+      { error: friendlyError(error, "Não foi possível criar o usuário.") },
       { status: 500 }
     );
   }

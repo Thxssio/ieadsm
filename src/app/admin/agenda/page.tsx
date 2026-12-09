@@ -26,6 +26,7 @@ import { useToast } from "@/components/ui/Toast";
 import { db } from "@/lib/firebase/client";
 import { serviceTimes, type ServiceTime } from "@/data/site";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { friendlyError } from "@/lib/firebase/errors";
 
 const ICON_OPTIONS = [
   "Sun",
@@ -158,7 +159,7 @@ export default function AdminAgendaPage() {
         type: "error",
         title: isEditing ? "Falha ao atualizar horário" : "Falha ao adicionar horário",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setSaving(false);
@@ -205,7 +206,7 @@ export default function AdminAgendaPage() {
         type: "error",
         title: "Falha ao excluir horário",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     }
   };

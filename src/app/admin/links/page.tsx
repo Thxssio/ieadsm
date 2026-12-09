@@ -20,6 +20,7 @@ import { useToast } from "@/components/ui/Toast";
 import { db, storage } from "@/lib/firebase/client";
 import { deleteStorageObject } from "@/lib/firebase/storageUtils";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { friendlyError } from "@/lib/firebase/errors";
 
 type LinkDoc = {
   id: string;
@@ -173,7 +174,7 @@ export default function AdminLinksPage() {
         type: "error",
         title: isEditing ? "Falha ao atualizar link" : "Falha ao adicionar link",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setSaving(false);
@@ -225,7 +226,7 @@ export default function AdminLinksPage() {
         type: "error",
         title: "Falha ao excluir link",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     }
   };
@@ -258,7 +259,7 @@ export default function AdminLinksPage() {
         type: "error",
         title: "Falha ao enviar imagem",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setUploading(false);

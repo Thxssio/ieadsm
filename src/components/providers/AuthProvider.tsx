@@ -19,6 +19,7 @@ import {
 } from "firebase/auth";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase/client";
+import { friendlyError } from "@/lib/firebase/errors";
 
 type AuthContextValue = {
   isAuthenticated: boolean;
@@ -98,9 +99,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { ok: true };
       } catch (error) {
         const message =
-          error instanceof Error
-            ? error.message
-            : "Falha ao autenticar.";
+          friendlyError(
+          error,
+          "Não foi possível entrar. Tente de novo em instantes."
+        );
         return { ok: false, error: message };
       }
     },
@@ -135,9 +137,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { ok: true };
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : "Falha ao enviar email de recuperação.";
+        friendlyError(
+          error,
+          "Não foi possível enviar o e-mail de recuperação. Tente de novo em instantes."
+        );
       console.error("[AuthProvider] Reset password error:", error);
       return { ok: false, error: message };
     }

@@ -21,6 +21,7 @@ import { useToast } from "@/components/ui/Toast";
 import { db, storage } from "@/lib/firebase/client";
 import { deleteStorageObject } from "@/lib/firebase/storageUtils";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { friendlyError } from "@/lib/firebase/errors";
 
 const IMAGE_OPTIONS = [
   { label: "Capa padrão", value: "/capa.png" },
@@ -197,7 +198,7 @@ export default function AdminNewsPage() {
         type: "error",
         title: isEditing ? "Falha ao atualizar notícia" : "Falha ao publicar notícia",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setSaving(false);
@@ -247,7 +248,7 @@ export default function AdminNewsPage() {
         type: "error",
         title: "Falha ao excluir notícia",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     }
   };

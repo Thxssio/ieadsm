@@ -17,6 +17,7 @@ import { useToast } from "@/components/ui/Toast";
 import { db, storage } from "@/lib/firebase/client";
 import { deleteStorageObject } from "@/lib/firebase/storageUtils";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { friendlyError } from "@/lib/firebase/errors";
 
 type CongregationDoc = {
   id: string;
@@ -183,7 +184,7 @@ export default function AdminCongregacoesPage() {
           ? "Falha ao atualizar congregação"
           : "Falha ao adicionar congregação",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setSaving(false);
@@ -266,9 +267,7 @@ export default function AdminCongregacoesPage() {
       }));
     } catch (error) {
       setCepError(
-        error instanceof Error
-          ? error.message
-          : "Não foi possível buscar o CEP."
+        friendlyError(error, "Não foi possível buscar o CEP.")
       );
     } finally {
       setCepLoading(false);
@@ -306,7 +305,7 @@ export default function AdminCongregacoesPage() {
         type: "error",
         title: "Falha ao enviar a foto",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setUploading(false);
@@ -353,7 +352,7 @@ export default function AdminCongregacoesPage() {
         type: "error",
         title: "Falha ao excluir congregação",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setDeletingId(null);

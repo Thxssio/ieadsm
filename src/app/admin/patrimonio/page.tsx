@@ -28,6 +28,7 @@ import { useDepartments } from "@/lib/firebase/useDepartments";
 import { db, storage } from "@/lib/firebase/client";
 import { deleteStorageObject, deleteStorageObjects } from "@/lib/firebase/storageUtils";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { friendlyError } from "@/lib/firebase/errors";
 
 const DEFAULT_PHOTO = "/logo.png";
 const LABEL_W_MM = 60;
@@ -309,7 +310,7 @@ export default function AdminPatrimonioPage() {
           ? "Falha ao atualizar patrimônio"
           : "Falha ao adicionar patrimônio",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setSaving(false);
@@ -373,7 +374,7 @@ export default function AdminPatrimonioPage() {
         type: "error",
         title: "Falha ao enviar fotos",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     } finally {
       setUploading(false);
@@ -433,7 +434,7 @@ export default function AdminPatrimonioPage() {
         type: "error",
         title: "Falha ao excluir patrimônio",
         description:
-          error instanceof Error ? error.message : "Tente novamente em instantes.",
+          friendlyError(error, "Tente novamente em instantes."),
       });
     }
   };
@@ -602,9 +603,7 @@ export default function AdminPatrimonioPage() {
         }
       } catch (error) {
         setScannerError(
-          error instanceof Error
-            ? error.message
-            : "Não foi possível acessar a câmera."
+          friendlyError(error, "Não foi possível acessar a câmera.")
         );
         setScannerLoading(false);
         return;
