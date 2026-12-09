@@ -18,6 +18,10 @@ const FIRST_SERVICE_YEAR = 1927;
 // Trecho da rolagem em que cada ato está parado na tela (ato de 190svh).
 const ENTER: [number, number] = [0.22, 0.4];
 const LEAVE: [number, number] = [0.62, 0.76];
+// Paradas do toque (sceneSteps.ts), em telas a partir do topo do ato: forma
+// e frase completas. A cidade tem duas, uma para o mapa e outra para o templo.
+const ACT_REST = "0.48";
+const CITY_RESTS = "0.45 1.8";
 
 const ACTS: { scene: SceneName; lead: string; word: string; side: string }[] = [
   { scene: "book", lead: "A", word: "Palavra", side: "items-start" },
@@ -116,6 +120,7 @@ function Act({ scene, lead, word, side }: (typeof ACTS)[number]) {
     <div
       ref={ref}
       data-scene={scene}
+      data-rest={ACT_REST}
       className="h-[190svh] motion-reduce:h-svh"
     >
       <motion.div
@@ -161,7 +166,11 @@ function CityAct() {
   ].filter((stat) => stat.value > 0);
 
   return (
-    <div ref={ref} className="relative h-[330svh] motion-reduce:h-svh">
+    <div
+      ref={ref}
+      data-rest={CITY_RESTS}
+      className="relative h-[330svh] motion-reduce:h-svh"
+    >
       <span
         data-scene="city"
         className="absolute top-0 h-[170svh] motion-reduce:hidden"
