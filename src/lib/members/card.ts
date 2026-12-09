@@ -1,4 +1,5 @@
-export type PrintMode = "print" | "download";
+// preview: só mostra a carteirinha, sem imprimir nem baixar.
+export type PrintMode = "print" | "download" | "preview";
 
 export type CardMember = {
   id?: string;
@@ -338,6 +339,8 @@ export const buildCarteiraDocument = (
     pageSelector?: string;
     toolbar?: boolean;
     title?: string;
+    /** Na prévia: usa o layout de celular em telas estreitas. */
+    responsive?: boolean;
   }
 ) => {
   const mode = options?.mode ?? "print";
@@ -355,8 +358,10 @@ export const buildCarteiraDocument = (
     : "";
 
   const actionScript =
-    toolbar
-      ? `
+    mode === "preview"
+      ? ""
+      : toolbar
+        ? `
           const waitForImages = () => {
             const images = Array.from(document.images || []);
             return Promise.all(
@@ -465,8 +470,8 @@ export const buildCarteiraDocument = (
             closeBtn.addEventListener("click", () => window.close());
           }
         `
-      : mode === "download"
-      ? `
+        : mode === "download"
+          ? `
           const waitForImages = () => {
             const images = Array.from(document.images || []);
             return Promise.all(
@@ -491,6 +496,15 @@ export const buildCarteiraDocument = (
               }
             }
           };
+
+          const setDesktopMode = (enabled = true) => {
+            document.body.classList.toggle("force-desktop", enabled);
+          };
+
+          const waitForLayout = () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => setTimeout(resolve, 60))
+            );
 
           const exportPdf = async () => {
             try {
@@ -529,7 +543,7 @@ export const buildCarteiraDocument = (
             }, 80);
           };
         `
-      : `
+          : `
           const waitForImages = () => {
             const images = Array.from(document.images || []);
             return Promise.all(
@@ -620,6 +634,19 @@ export const buildCarteiraDocument = (
             flex-direction: column;
             justify-content: flex-start;
             padding: 16px 0 24px;
+          }
+
+          body.preview {
+            background: transparent;
+            display: block;
+            min-height: 0;
+          }
+
+          body.preview .card-sheet {
+            width: auto;
+            height: auto;
+            padding: 4mm;
+            gap: 6mm;
           }
 
           @page {
@@ -1073,7 +1100,7 @@ export const buildCarteiraDocument = (
 
             body:not(.force-desktop) .front-body {
               grid-template-columns: 1fr;
-              padding-bottom: 10mm;
+              padding-bottom: 18mm;
             }
 
             body:not(.force-desktop) .photo-box {
@@ -1112,7 +1139,8 @@ export const buildCarteiraDocument = (
             }
 
             body:not(.force-desktop) .front-body {
-              padding: 0 6mm 6mm;
+              /* Espaço para a faixa do rodapé do cartão. */
+              padding: 0 6mm 18mm;
             }
 
             body:not(.force-desktop) .back-header {
@@ -1126,13 +1154,21 @@ export const buildCarteiraDocument = (
         </style>
         ${downloadScripts}
       </head>
-      <body class="${toolbar ? "has-toolbar" : ""}">
+      <body class="${
+        mode === "preview"
+          ? options?.responsive
+            ? "preview"
+            : "force-desktop preview"
+          : toolbar
+            ? "has-toolbar"
+            : ""
+      }">
         ${toolbarMarkup}
         ${sheets}
         <script>
           ${actionScript}
           ${
-            toolbar
+            toolbar || mode === "preview"
               ? ""
               : `
           window.onload = () => {
