@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
 import { friendlyError } from "@/lib/firebase/errors";
-import { roleOf, type Role } from "@/lib/roles";
+import { isStaffRole, roleOf, type AnyRole, type Role } from "@/lib/roles";
+import { legacyRole, resolveRole } from "@/lib/roles.server";
 
 const getToken = (request: NextRequest) => {
   const header = request.headers.get("authorization") || "";
@@ -30,10 +31,7 @@ const requireAuth = async (request: NextRequest) => {
 const requireAdmin = async (request: NextRequest) => {
   const auth = await requireAuth(request);
   if (!auth.ok || !auth.decoded) return auth;
-  const adminDb = getAdminDb();
-  if (!adminDb) return { ok: false, error: "Firebase Admin não configurado." };
-  const flags = await adminDb.collection("userFlags").doc(auth.decoded.uid).get();
-  if (roleOf(flags.data()) !== "admin") {
+  if ((await resolveRole(auth.decoded.uid)) !== "admin") {
     return { ok: false, status: 403, error: "Só administradores podem gerenciar usuários." };
   }
   return auth;
@@ -62,7 +60,7 @@ export async function GET(request: NextRequest) {
     const list = await adminAuth.listUsers(1000);
     const adminDb = getAdminDb();
     const flags: Record<string, boolean> = {};
-    const roles: Record<string, Role> = {};
+    const roles: Record<string, AnyRole> = {};
     if (adminDb && list.users.length > 0) {
       const refs = list.users.map((user) =>
         adminDb.collection("userFlags").doc(user.uid)
@@ -71,11 +69,16 @@ export async function GET(request: NextRequest) {
       snaps.forEach((snap) => {
         if (snap.exists) {
           flags[snap.id] = Boolean(snap.get("mustChangePassword"));
-          roles[snap.id] = roleOf(snap.data());
+          const stored = roleOf(snap.data());
+          if (stored) roles[snap.id] = stored;
         }
       });
     }
-    const users = list.users.map((user) => ({
+    // Só a equipe: contas de quem só comenta no blog ficam de fora.
+    const staff = list.users
+      .map((user) => ({ user, role: roles[user.uid] ?? legacyRole(user) }))
+      .filter((item) => isStaffRole(item.role));
+    const users = staff.map(({ user, role }) => ({
       uid: user.uid,
       email: user.email,
       displayName: user.displayName,
@@ -84,7 +87,7 @@ export async function GET(request: NextRequest) {
       lastSignIn: user.metadata.lastSignInTime,
       providerData: user.providerData.map((provider) => provider.providerId),
       mustChangePassword: flags[user.uid] ?? false,
-      role: roles[user.uid] ?? "admin",
+      role: role as Role,
     }));
     return NextResponse.json({ users });
   } catch (error) {

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, PenLine } from "lucide-react";
 import BlogContent from "@/components/blog/BlogContent";
 import PostCard, { PostCover } from "@/components/blog/PostCard";
+import BlogComments from "@/components/blog/BlogComments";
 import ShareButtons from "@/components/blog/ShareButtons";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import {
@@ -202,6 +203,8 @@ export default async function BlogPostPage({ params }: Props) {
               </Link>
             </div>
           </footer>
+
+          <BlogComments postId={post.id} />
         </div>
       </article>
 

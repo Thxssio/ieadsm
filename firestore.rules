@@ -6,19 +6,20 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Papel em userFlags/{uid}.role; sem papel definido, administrador.
-    function flags() {
-      return get(/databases/$(database)/documents/userFlags/$(request.auth.uid)).data;
+    // Papel em userFlags/{uid}.role: admin, blogWriter ou reader (quem só
+    // comenta no blog). Sem papel gravado, nenhum acesso de equipe.
+    function role() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/userFlags/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/userFlags/$(request.auth.uid)).data.get('role', '')
+        : '';
     }
     function isAdmin() {
-      return signedIn() && (
-        !exists(/databases/$(database)/documents/userFlags/$(request.auth.uid))
-        || flags().get('role', 'admin') != 'blogWriter'
-      );
+      return role() == 'admin';
     }
     // Administradores e escritores do blog.
     function isBlogStaff() {
-      return signedIn();
+      return role() in ['admin', 'blogWriter'];
     }
 
     function short(field, max) {
@@ -28,7 +29,7 @@ service cloud.firestore {
 
     match /censusMembers/{documentId} {
       allow create, update: if true;
-      allow delete: if signedIn();
+      allow delete: if isAdmin();
     }
     match /censusCounters/members {
       allow read, write: if true;
@@ -36,7 +37,7 @@ service cloud.firestore {
 
     // Cada um pode marcar a própria senha como trocada, mas não o papel.
     match /userFlags/{uid} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (request.auth.uid == uid || isBlogStaff());
       allow write: if isAdmin();
       allow update: if signedIn() && request.auth.uid == uid
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']);
@@ -45,8 +46,8 @@ service cloud.firestore {
     }
 
     match /presence/{uid} {
-      allow read: if signedIn();
-      allow write: if signedIn() && request.auth.uid == uid;
+      allow read: if isBlogStaff();
+      allow write: if isBlogStaff() && request.auth.uid == uid;
     }
 
     // Blog: o público lê só o que foi publicado e pode enviar textos para
@@ -81,6 +82,23 @@ service cloud.firestore {
       allow read, update, delete: if isBlogStaff();
     }
 
+    // Comentários: qualquer um lê; para comentar, conta Google (ou da equipe).
+    // Aparecem na hora; o autor ou a equipe do blog apagam.
+    match /blogComments/{commentId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && (request.auth.token.firebase.sign_in_provider == 'google.com' || isBlogStaff())
+        && request.resource.data.keys().hasOnly(['postId', 'uid', 'name', 'photo', 'text', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && short('postId', 100) && short('name', 80) && request.resource.data.name.size() > 0
+        && short('photo', 1000)
+        && short('text', 1500) && request.resource.data.text.size() > 0
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/blogPosts/$(request.resource.data.postId)).data.status == 'published';
+      allow delete: if signedIn()
+        && (resource.data.uid == request.auth.uid || isBlogStaff());
+    }
+
     match /blogCategories/{categoryId} {
       allow read: if true;
       allow write: if isAdmin();
@@ -90,9 +108,9 @@ service cloud.firestore {
     // coleções acima ficam de fora (regras se somam: um "allow read: if true"
     // aqui abriria os textos em revisão e os contatos).
     match /{collection}/{document=**} {
-      allow read: if !(collection in ['blogPosts', 'blogContacts', 'userFlags', 'presence']);
+      allow read: if !(collection in ['blogPosts', 'blogContacts', 'blogComments', 'userFlags', 'presence']);
       allow write: if isAdmin()
-        && !(collection in ['blogPosts', 'blogContacts', 'userFlags', 'presence']);
+        && !(collection in ['blogPosts', 'blogContacts', 'blogComments', 'userFlags', 'presence']);
     }
   }
 }

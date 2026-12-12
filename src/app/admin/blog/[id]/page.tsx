@@ -10,9 +10,12 @@ import {
   deleteField,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
+  query,
   serverTimestamp,
   updateDoc,
+  where,
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import {
@@ -281,6 +284,15 @@ export default function AdminBlogEditor() {
         await deleteDoc(doc(db, "blogContacts", id)).catch(() => undefined);
       }
       if (post?.cover) void deleteStorageObject(post.cover);
+      // Os comentários do texto saem junto.
+      const comments = await getDocs(
+        query(collection(db, "blogComments"), where("postId", "==", id))
+      ).catch(() => null);
+      await Promise.all(
+        (comments?.docs ?? []).map((item) =>
+          deleteDoc(item.ref).catch(() => undefined)
+        )
+      );
       pushToast({ type: "success", title: "Texto excluído" });
       router.replace("/admin/blog");
     } catch (error) {
