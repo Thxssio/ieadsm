@@ -21,6 +21,7 @@ import {
   Calendar,
   Monitor
 } from "lucide-react";
+import { ROLE_LABELS, type Role } from "@/lib/roles";
 import { friendlyError } from "@/lib/firebase/errors";
 
 // --- Tipos ---
@@ -33,6 +34,7 @@ type UserRow = {
   lastSignIn?: string;
   providerData?: string[];
   mustChangePassword?: boolean;
+  role?: Role;
 };
 
 type PresenceRow = {
@@ -45,12 +47,14 @@ type FormState = {
   email: string;
   password: string;
   displayName: string;
+  role: Role;
 };
 
 const emptyForm: FormState = {
   email: "",
   password: "",
   displayName: "",
+  role: "admin",
 };
 
 // --- Helpers ---
@@ -169,6 +173,7 @@ export default function AdminUsersPage() {
           email: form.email.trim(),
           password: form.password,
           displayName: form.displayName.trim(),
+          role: form.role,
         }),
       });
       const data = await res.json();
@@ -193,6 +198,58 @@ export default function AdminUsersPage() {
       setSaving(false);
     }
   };
+
+  const handleRoleChange = async (uid: string, role: Role) => {
+    if (!user) return;
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ uid, role }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Erro ao mudar o papel");
+      setUsers((prev) =>
+        prev.map((item) => (item.uid === uid ? { ...item, role } : item))
+      );
+      pushToast({ type: "success", title: `Papel: ${ROLE_LABELS[role]}` });
+    } catch (err) {
+      pushToast({
+        type: "error",
+        title: "Falha ao mudar o papel",
+        description: friendlyError(err, "Tente novamente em instantes."),
+      });
+    }
+  };
+
+  const roleSelect = (member: UserRow) => (
+    <select
+      aria-label={`Papel de ${member.displayName || member.email}`}
+      value={member.role ?? "admin"}
+      disabled={member.uid === user?.uid}
+      title={
+        member.uid === user?.uid
+          ? "Você não pode mudar o próprio papel"
+          : "Papel no painel"
+      }
+      onChange={(e) => void handleRoleChange(member.uid, e.target.value as Role)}
+      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold outline-none disabled:cursor-not-allowed ${
+        member.role === "blogWriter"
+          ? "border-violet-200 bg-violet-50 text-violet-700"
+          : "border-slate-200 bg-slate-50 text-slate-700"
+      }`}
+    >
+      {(Object.keys(ROLE_LABELS) as Role[]).map((role) => (
+        <option key={role} value={role}>
+          {ROLE_LABELS[role]}
+        </option>
+      ))}
+    </select>
+  );
 
   const handleDelete = async (uid: string) => {
     if (!user || !window.confirm("Tem certeza que deseja remover este usuário permanentemente?")) return;
@@ -409,6 +466,7 @@ export default function AdminUsersPage() {
                                   {getProviderIcon(p)}
                                 </span>
                               ))}
+                              {roleSelect(member)}
                               {member.mustChangePassword ? (
                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100">
                                   Senha provisória
@@ -509,6 +567,7 @@ export default function AdminUsersPage() {
                                       {getProviderIcon(p)}
                                     </span>
                                   ))}
+                                  {roleSelect(member)}
                                   {member.mustChangePassword ? (
                                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-100">
                                       Senha provisória
@@ -653,6 +712,26 @@ export default function AdminUsersPage() {
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label
+                    htmlFor="new-user-role"
+                    className="text-xs font-semibold text-slate-600 uppercase tracking-wide"
+                  >
+                    Papel
+                  </label>
+                  <select
+                    id="new-user-role"
+                    value={form.role}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, role: e.target.value as Role }))
+                    }
+                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all text-sm"
+                  >
+                    <option value="admin">Administrador (acesso a tudo)</option>
+                    <option value="blogWriter">Escritor do blog (só o blog)</option>
+                  </select>
                 </div>
 
                 {error && (

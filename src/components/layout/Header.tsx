@@ -18,6 +18,7 @@ const sectionLinks = [
   { label: "Cultos", href: "/cultos" },
   { label: "Ministérios", href: "/ministerios" },
   { label: "Notícias", href: "/#noticias" },
+  { label: "Blog", href: "/blog" },
   { label: "Eventos", href: "/eventos" },
   { label: "Contato", href: "/contato" },
 ];
@@ -48,7 +49,7 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [menuMaxHeight, setMenuMaxHeight] = useState<number | null>(null);
-  const { isAuthenticated, logout } = useAuth();
+  const { isStaff, logout } = useAuth();
 
   const isHome = pathname === "/";
   const isInstitutional =
@@ -251,7 +252,7 @@ export default function Header() {
 
           <div className="flex items-center justify-self-end">
             <div className="hidden xl:flex items-center gap-3">
-              {isAuthenticated ? (
+              {isStaff ? (
                 <>
                   <Link
                     href="/admin"
@@ -373,7 +374,7 @@ export default function Header() {
               )
             )}
             <div className="pt-4 mt-2">
-              {isAuthenticated ? (
+              {isStaff ? (
                 <div className="space-y-3">
                   <Link
                     href="/admin"
