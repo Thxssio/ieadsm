@@ -18,6 +18,7 @@ const sectionLinks = [
   { label: "Cultos", href: "/cultos" },
   { label: "Ministérios", href: "/ministerios" },
   { label: "Notícias", href: "/#noticias" },
+  { label: "Blog", href: "/blog" },
   { label: "Eventos", href: "/eventos" },
   { label: "Contato", href: "/contato" },
 ];

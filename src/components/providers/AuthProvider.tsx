@@ -17,14 +17,17 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase/client";
 import { friendlyError } from "@/lib/firebase/errors";
+import { roleOf, type Role } from "@/lib/roles";
 
 type AuthContextValue = {
   isAuthenticated: boolean;
   isReady: boolean;
   user: User | null;
+  /** Papel no painel; null enquanto carrega ou sem login. */
+  role: Role | null;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   resetPassword: (email: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => Promise<void>;
@@ -35,6 +38,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [role, setRole] = useState<Role | null>(null);
   const lastUserRef = useRef<User | null>(null);
   const presenceIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null
@@ -88,6 +92,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     return () => unsub();
   }, [updatePresence]);
+
+  // O papel fica em userFlags/{uid}; quem não tem papel é administrador.
+  useEffect(() => {
+    if (!db || !user) {
+      setRole(null);
+      return;
+    }
+    return onSnapshot(
+      doc(db, "userFlags", user.uid),
+      (snap) => setRole(roleOf(snap.data())),
+      () => setRole("admin")
+    );
+  }, [user]);
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -151,11 +168,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user),
       isReady,
       user,
+      role,
       login,
       resetPassword,
       logout,
     }),
-    [isReady, user, login, resetPassword, logout]
+    [isReady, user, role, login, resetPassword, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -12,6 +12,7 @@ import {
   MapPin,
   ShieldCheck,
   Megaphone,
+  NotebookPen,
   Settings,
   Users,
 } from "lucide-react";
@@ -73,6 +74,19 @@ export default function AdminPage() {
             </h3>
             <p className="text-sm text-slate-500 mt-2">
               Publicar ou editar posts do mural.
+            </p>
+          </Link>
+
+          <Link
+            href="/admin/blog"
+            className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow cursor-pointer group"
+          >
+            <div className="w-12 h-12 bg-violet-100 text-violet-600 rounded-xl flex items-center justify-center mb-4 group-hover:bg-violet-600 group-hover:text-white transition-colors">
+              <NotebookPen size={24} />
+            </div>
+            <h3 className="font-bold text-lg text-slate-800">Blog</h3>
+            <p className="text-sm text-slate-500 mt-2">
+              Escrever, revisar e publicar textos.
             </p>
           </Link>
 

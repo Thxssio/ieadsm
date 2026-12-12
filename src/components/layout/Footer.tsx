@@ -16,6 +16,7 @@ const LINKS = [
   { label: "Cultos", href: "/cultos" },
   { label: "Ministérios", href: "/ministerios" },
   { label: "Eventos", href: "/eventos" },
+  { label: "Blog", href: "/blog" },
   { label: "Contato", href: "/contato" },
   { label: "Contribua", href: "/contribua" },
   { label: "Carteirinha", href: "/carteirinha" },
