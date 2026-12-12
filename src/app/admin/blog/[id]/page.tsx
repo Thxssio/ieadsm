@@ -641,7 +641,8 @@ export default function AdminBlogEditor() {
               ) : null}
             </div>
             <p className="mt-2 text-xs text-slate-500">
-              Sem capa, o blog usa a imagem padrão da igreja. Ideal: 1600 × 900.
+              Opcional. Sem capa, o texto aparece só com o título. Ideal: 1600 ×
+              900.
             </p>
           </section>
         </aside>

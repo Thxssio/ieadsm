@@ -123,7 +123,7 @@ export default async function BlogPostPage({ params }: Props) {
       />
 
       <article>
-        <header className="mx-auto max-w-3xl px-4 sm:px-6">
+        <header className="mx-auto max-w-4xl px-4 sm:px-6">
           <Link
             href="/blog"
             className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-700"
@@ -164,15 +164,17 @@ export default async function BlogPostPage({ params }: Props) {
           </div>
         </header>
 
-        <div className="mx-auto mt-10 max-w-5xl px-4 sm:px-6">
-          <PostCover
-            post={post}
-            priority
-            className="aspect-[16/9] w-full rounded-3xl shadow-xl shadow-blue-950/10"
-          />
-        </div>
+        {safeImage(post.cover) ? (
+          <div className="mx-auto mt-10 max-w-4xl px-4 sm:px-6">
+            <PostCover
+              post={post}
+              priority
+              className="aspect-[16/9] w-full rounded-3xl shadow-xl shadow-blue-950/10"
+            />
+          </div>
+        ) : null}
 
-        <div className="mx-auto mt-12 max-w-[42rem] px-4 sm:px-6">
+        <div className="mx-auto mt-10 max-w-4xl px-4 sm:px-6">
           <BlogContent text={post.content} />
 
           <footer className="mt-14 space-y-8 border-t border-slate-200 pt-8">

@@ -319,8 +319,8 @@ export default function SubmitPostForm({
           </label>
         )}
         <p className="mt-2 text-xs text-slate-500">
-          Use uma foto sua ou com permissão de uso. Sem imagem, a equipe escolhe
-          uma.
+          Use uma foto sua ou com permissão de uso. Sem imagem, o texto aparece
+          só com o título.
         </p>
       </div>
 

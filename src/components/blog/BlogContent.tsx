@@ -40,7 +40,7 @@ function InlineText({ parts }: { parts: Inline[] }) {
 /** Texto do blog já formatado. Serve na página, no painel e na prévia. */
 export default function BlogContent({ text }: { text: string }) {
   return (
-    <div className="space-y-6 text-[1.075rem] leading-[1.85] text-slate-700">
+    <div className="space-y-6 text-[1.075rem] leading-[1.85] md:text-[1.15rem] text-slate-700">
       {toBlocks(text).map((block, index) => {
         switch (block.type) {
           case "heading":
