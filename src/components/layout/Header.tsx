@@ -3,7 +3,14 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, X } from "lucide-react";
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  X,
+} from "lucide-react";
 import { LOGO_HORIZONTAL_BLACK, LOGO_HORIZONTAL_WHITE } from "@/data/site";
 import { useAuth } from "@/components/providers/AuthProvider";
 import LoginModal from "@/components/ui/LoginModal";
@@ -21,6 +28,13 @@ const sectionLinks = [
   { label: "Blog", href: "/blog" },
   { label: "Eventos", href: "/eventos" },
   { label: "Contato", href: "/contato" },
+];
+
+// No computador, o menu fica mais curto: notícias, blog e eventos num grupo.
+const newsLinks = [
+  { label: "Notícias", href: "/#noticias" },
+  { label: "Blog", href: "/blog" },
+  { label: "Eventos", href: "/eventos" },
 ];
 
 /**
@@ -68,8 +82,7 @@ export default function Header() {
   useEffect(() => {
     if (!headerRef.current) return;
     const headerHeight = headerRef.current.offsetHeight;
-    const viewportHeight =
-      window.visualViewport?.height ?? window.innerHeight;
+    const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
     setMenuMaxHeight(Math.max(viewportHeight - headerHeight, 0));
   }, [isScrolled, isMenuOpen]);
 
@@ -147,6 +160,64 @@ export default function Header() {
     router.push("/");
   };
 
+  const simpleLink = (label: string, href: string) => (
+    <Link
+      href={href}
+      className={`${baseLinkClasses} ${linkTone} ${
+        isSolid && pathname.startsWith(href) ? "text-blue-700" : ""
+      }`}
+    >
+      <span className="relative z-10">{label}</span>
+      <span
+        className={`pointer-events-none absolute inset-0 ${hoverBg} opacity-0 group-hover:opacity-100 rounded-full transition-opacity duration-300`}
+      ></span>
+    </Link>
+  );
+
+  const dropdown = (
+    label: string,
+    href: string,
+    items: { label: string; href: string }[],
+    active: boolean
+  ) => (
+    <div className="group/menu relative">
+      <Link
+        href={href}
+        className={`${baseLinkClasses} block ${linkTone} ${
+          active && isSolid ? "text-blue-700 bg-blue-50" : ""
+        }`}
+      >
+        <span className="relative z-10 flex items-center gap-1">
+          {label}
+          <ChevronDown size={16} aria-hidden="true" />
+        </span>
+        <span
+          className={`pointer-events-none absolute inset-0 ${hoverBg} opacity-0 group-hover:opacity-100 rounded-full transition-opacity duration-300`}
+        ></span>
+      </Link>
+      <div className="invisible absolute left-0 top-full pt-3 opacity-0 transition-[opacity,visibility] duration-200 group-focus-within/menu:visible group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:opacity-100">
+        <ul
+          className={`w-60 rounded-2xl border p-2 shadow-xl ${
+            isSolid ? "border-slate-100 bg-white" : "border-white/15 bg-night"
+          }`}
+        >
+          {items.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                // O foco manteria o menu aberto na página seguinte.
+                onClick={(event) => event.currentTarget.blur()}
+                className={`block rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${mobileLinkText} ${mobileLinkHover}`}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+
   return (
     <header
       ref={headerRef}
@@ -154,10 +225,10 @@ export default function Header() {
         isSolid
           ? "bg-white/95 backdrop-blur-md shadow-md"
           : isMenuOpen
-          ? "bg-brand shadow-md"
-          : isScrolled
-          ? "bg-night/60 backdrop-blur-xl border-b border-white/10"
-          : "bg-transparent py-2"
+            ? "bg-brand shadow-md"
+            : isScrolled
+              ? "bg-night/60 backdrop-blur-xl border-b border-white/10"
+              : "bg-transparent py-2"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -175,84 +246,27 @@ export default function Header() {
           </Link>
 
           <nav className="hidden xl:flex items-center space-x-1 justify-self-center">
-            <Link
-              href="/"
-              className={`${baseLinkClasses} ${linkTone} ${
-                isHome ? "text-white" : ""
-              }`}
-            >
-              <span className="relative z-10">Início</span>
-              <span
-                className={`pointer-events-none absolute inset-0 ${hoverBg} opacity-0 group-hover:opacity-100 rounded-full transition-opacity duration-300`}
-              ></span>
-            </Link>
-
             {/* Só com CSS, para os links já estarem no HTML. */}
-            <div className="group/menu relative">
-              <Link
-                href="/institucional"
-                className={`${baseLinkClasses} block ${linkTone} ${
-                  isInstitutional ? "text-blue-700 bg-blue-50" : ""
-                }`}
-              >
-                <span className="relative z-10 flex items-center gap-1">
-                  Institucional
-                  <ChevronDown size={16} aria-hidden="true" />
-                </span>
-                <span
-                  className={`pointer-events-none absolute inset-0 ${hoverBg} opacity-0 group-hover:opacity-100 rounded-full transition-opacity duration-300`}
-                ></span>
-              </Link>
-              <div className="invisible absolute left-0 top-full pt-3 opacity-0 transition-[opacity,visibility] duration-200 group-focus-within/menu:visible group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:opacity-100">
-                <ul
-                  className={`w-60 rounded-2xl border p-2 shadow-xl ${
-                    isSolid
-                      ? "border-slate-100 bg-white"
-                      : "border-white/15 bg-night"
-                  }`}
-                >
-                  {institutionalLinks.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        // O foco manteria o menu aberto na página seguinte.
-                        onClick={(event) => event.currentTarget.blur()}
-                        className={`block rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${mobileLinkText} ${mobileLinkHover}`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {sectionLinks.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`${baseLinkClasses} ${linkTone}`}
-              >
-                <span className="relative z-10">{item.label}</span>
-                <span
-                  className={`pointer-events-none absolute inset-0 ${hoverBg} opacity-0 group-hover:opacity-100 rounded-full transition-opacity duration-300`}
-                ></span>
-              </Link>
-            ))}
-
-            <Link
-              href="/contribua"
-              className={`${baseLinkClasses} ${linkTone}`}
-            >
-              <span className="relative z-10">Contribua</span>
-              <span
-                className={`pointer-events-none absolute inset-0 ${hoverBg} opacity-0 group-hover:opacity-100 rounded-full transition-opacity duration-300`}
-              ></span>
-            </Link>
+            {dropdown(
+              "Institucional",
+              "/institucional",
+              institutionalLinks,
+              isInstitutional
+            )}
+            {simpleLink("Cultos", "/cultos")}
+            {simpleLink("Ministérios", "/ministerios")}
+            {dropdown(
+              "Novidades",
+              "/blog",
+              newsLinks,
+              pathname.startsWith("/blog") || pathname === "/eventos"
+            )}
+            {simpleLink("Contato", "/contato")}
+            {simpleLink("Contribua", "/contribua")}
           </nav>
 
           <div className="flex items-center justify-self-end">
-            <div className="hidden xl:flex items-center gap-3">
+            <div className="hidden xl:flex items-center gap-2">
               {isStaff ? (
                 <>
                   <Link
@@ -275,8 +289,8 @@ export default function Header() {
                         : "border-white/40 text-white hover:bg-white/15"
                     }`}
                   >
-                    <LogOut size={18} />
-                    <span>Sair</span>
+                    <LogOut size={18} aria-hidden="true" />
+                    <span className="sr-only">Sair</span>
                   </button>
                 </>
               ) : (
@@ -294,14 +308,15 @@ export default function Header() {
                   <button
                     type="button"
                     onClick={() => setIsLoginOpen(true)}
-                    className={`px-5 py-2 rounded-full text-sm font-bold transition-all shadow-lg hover:shadow-xl flex items-center gap-2 transform hover:-translate-y-0.5 ${
+                    aria-label="Acesso da equipe"
+                    title="Acesso da equipe"
+                    className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
                       isSolid
-                        ? "bg-blue-600 hover:bg-blue-700 text-white"
-                        : "bg-white text-blue-900 hover:bg-blue-50"
+                        ? "text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                        : "text-white/80 hover:bg-white/15 hover:text-white"
                     }`}
                   >
-                    <LogIn size={18} />
-                    <span>Acesso</span>
+                    <LogIn size={19} aria-hidden="true" />
                   </button>
                 </>
               )}
@@ -440,10 +455,7 @@ export default function Header() {
       <Suspense fallback={null}>
         <LoginFromUrl onLogin={openLogin} />
       </Suspense>
-      <LoginModal
-        open={isLoginOpen}
-        onClose={() => setIsLoginOpen(false)}
-      />
+      <LoginModal open={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </header>
   );
 }
