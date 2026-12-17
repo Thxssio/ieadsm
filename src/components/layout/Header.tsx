@@ -54,8 +54,9 @@ export default function Header() {
   const isHome = pathname === "/";
   const isInstitutional =
     pathname.startsWith("/institucional") || pathname === "/congregacoes";
-  // A home é escura do início ao fim: o cabeçalho nunca fica branco nela.
-  const isSolid = !isHome;
+  // A home e a /mensagem são escuras do início ao fim: o cabeçalho nunca fica
+  // branco nelas.
+  const isSolid = !isHome && pathname !== "/mensagem";
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
