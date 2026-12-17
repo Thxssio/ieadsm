@@ -10,6 +10,7 @@ import {
   ListOrdered,
   Minus,
   Quote,
+  Video,
 } from "lucide-react";
 import BlogContent from "@/components/blog/BlogContent";
 import { LIMITS } from "@/lib/blog/types";
@@ -21,6 +22,8 @@ type Tool = {
   wrap?: [string, string];
   /** Marca no começo de cada linha selecionada. */
   line?: string | ((index: number) => string);
+  /** Pede um endereço e insere um bloco próprio (vídeo). */
+  ask?: string;
   placeholder: string;
 };
 
@@ -62,6 +65,12 @@ const TOOLS: Tool[] = [
     wrap: ["[", "](https://)"],
     placeholder: "texto do link",
   },
+  {
+    label: "Vídeo (YouTube ou arquivo .mp4)",
+    icon: Video,
+    ask: "Cole o endereço do vídeo (YouTube ou arquivo .mp4):",
+    placeholder: "Legenda do vídeo",
+  },
   { label: "Linha separadora", icon: Minus, line: "---", placeholder: "" },
 ];
 
@@ -93,7 +102,16 @@ export default function BlogEditor({
     let caretFrom: number;
     let caretTo: number;
 
-    if (tool.wrap) {
+    if (tool.ask) {
+      const url = window.prompt(tool.ask)?.trim();
+      if (!url) return;
+      insert = `![${selected.trim() || tool.placeholder}](${url})`;
+      if (value.slice(0, start) && !value.slice(0, start).endsWith("\n"))
+        insert = `\n${insert}`;
+      if (!value.slice(end).startsWith("\n")) insert = `${insert}\n`;
+      caretFrom = start + insert.length;
+      caretTo = caretFrom;
+    } else if (tool.wrap) {
       const text = selected || tool.placeholder;
       insert = `${tool.wrap[0]}${text}${tool.wrap[1]}`;
       caretFrom = start + tool.wrap[0].length;

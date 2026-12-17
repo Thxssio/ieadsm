@@ -28,10 +28,16 @@ export default function VideoPlayer({
   src,
   poster,
   title,
+  ratio = "9/16",
+  adaptive = false,
 }: {
   src: string;
-  poster: string;
+  poster?: string;
   title: string;
+  /** Proporção antes de o vídeo carregar. */
+  ratio?: string;
+  /** Usa a proporção do próprio vídeo; vídeo em pé fica mais estreito. */
+  adaptive?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<FullscreenVideo>(null);
@@ -44,6 +50,19 @@ export default function VideoPlayer({
   const [duration, setDuration] = useState(0);
   const [buffering, setBuffering] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [shape, setShape] = useState(ratio);
+  const [portrait, setPortrait] = useState(false);
+
+  const measure = useCallback(
+    (el: HTMLVideoElement) => {
+      setDuration(el.duration);
+      if (adaptive && el.videoWidth && el.videoHeight) {
+        setShape(`${el.videoWidth}/${el.videoHeight}`);
+        setPortrait(el.videoHeight > el.videoWidth);
+      }
+    },
+    [adaptive]
+  );
 
   const reveal = useCallback(() => {
     setShowControls(true);
@@ -56,8 +75,8 @@ export default function VideoPlayer({
   // O vídeo pode ter carregado antes da página ficar pronta.
   useEffect(() => {
     const el = video.current;
-    if (el && el.readyState >= 1) setDuration(el.duration);
-  }, []);
+    if (el && el.readyState >= 1) measure(el);
+  }, [measure]);
 
   useEffect(
     () => () => {
@@ -116,19 +135,22 @@ export default function VideoPlayer({
   return (
     <div
       ref={box}
-      className="group relative overflow-hidden rounded-[1.6rem] bg-[#001230] [&:fullscreen]:rounded-none"
+      className={`group relative overflow-hidden rounded-[1.6rem] bg-[#001230] [&:fullscreen]:rounded-none ${
+        adaptive && portrait ? "mx-auto max-w-[24rem]" : ""
+      }`}
       onMouseMove={started ? reveal : undefined}
       onTouchStart={started ? reveal : undefined}
     >
       <video
         ref={video}
-        src={src}
-        poster={poster}
+        // Sem capa, mostra o primeiro instante do vídeo.
+        src={poster ? src : `${src}#t=0.1`}
+        poster={poster || undefined}
         playsInline
         preload="metadata"
         aria-label={title}
         onClick={started ? toggle : undefined}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onLoadedMetadata={(e) => measure(e.currentTarget)}
         onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
         onPlay={() => {
           setPlaying(true);
@@ -146,7 +168,8 @@ export default function VideoPlayer({
         onWaiting={() => setBuffering(true)}
         onPlaying={() => setBuffering(false)}
         onCanPlay={() => setBuffering(false)}
-        className="block aspect-[9/16] h-full w-full object-cover"
+        style={{ aspectRatio: shape }}
+        className="block h-full w-full object-cover"
       />
 
       {/* Antes de começar e no fim: botão grande no meio. */}

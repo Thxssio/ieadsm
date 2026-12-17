@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import VideoPlayer from "@/components/mensagem/VideoPlayer";
 import { safeImage, toBlocks, toInline, type Inline } from "@/lib/blog/text";
 
 function InlineText({ parts }: { parts: Inline[] }) {
@@ -110,6 +111,43 @@ export default function BlogContent({ text }: { text: string }) {
               </figure>
             ) : null;
           }
+          case "video": {
+            const src = safeImage(block.src);
+            return src ? (
+              <figure key={index} className="my-8">
+                <VideoPlayer
+                  src={src}
+                  poster={safeImage(block.poster)}
+                  title={block.alt || "Vídeo"}
+                  ratio="16/9"
+                  adaptive
+                />
+                {block.alt ? (
+                  <figcaption className="mt-2 text-center text-sm text-slate-500">
+                    {block.alt}
+                  </figcaption>
+                ) : null}
+              </figure>
+            ) : null;
+          }
+          case "youtube":
+            return (
+              <figure key={index} className="my-8">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${block.id}?rel=0`}
+                  title={block.alt || "Vídeo do YouTube"}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="aspect-video w-full rounded-2xl bg-slate-900"
+                />
+                {block.alt ? (
+                  <figcaption className="mt-2 text-center text-sm text-slate-500">
+                    {block.alt}
+                  </figcaption>
+                ) : null}
+              </figure>
+            );
           case "divider":
             return (
               <hr
