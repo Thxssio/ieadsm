@@ -8,6 +8,8 @@
  *   - item de lista      1. item numerado
  *   [texto](https://link)
  *   ![legenda](https://imagem)
+ *   ![legenda](https://video.mp4 /capa.jpg)  (vídeo; a capa é opcional)
+ *   ![legenda](https://youtu.be/...)          (vídeo do YouTube)
  *   ---  (linha separadora)
  */
 
@@ -23,11 +25,29 @@ export type Block =
   | { type: "quote"; text: string }
   | { type: "list"; ordered: boolean; items: string[] }
   | { type: "image"; src: string; alt: string }
+  | { type: "video"; src: string; poster: string; alt: string }
+  | { type: "youtube"; id: string; alt: string }
   | { type: "divider" };
 
 const BULLET = /^[-*•–]\s+/;
 const NUMBER = /^\d+[.)]\s+/;
-const IMAGE = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]+)\)$/;
+const URL_PART = String.raw`(https?:\/\/[^\s)]+|\/[^\s)]+)`;
+const IMAGE = new RegExp(
+  String.raw`^!\[([^\]]*)\]\(${URL_PART}(?:\s+${URL_PART})?\)$`
+);
+const VIDEO_FILE = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
+const YOUTUBE =
+  /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/;
+
+/** Arquivo de vídeo pelo final do endereço (também no Firebase Storage). */
+export const isVideoFile = (src: string) => {
+  try {
+    return VIDEO_FILE.test(decodeURIComponent(src.split("?")[0]));
+  } catch {
+    return VIDEO_FILE.test(src);
+  }
+};
+export const youtubeId = (src: string) => src.match(YOUTUBE)?.[1] ?? "";
 
 /** Separa o texto em blocos: títulos, parágrafos, citações, listas e imagens. */
 export function toBlocks(text?: string): Block[] {
@@ -76,8 +96,12 @@ export function toBlocks(text?: string): Block[] {
       }
     } else if (IMAGE.test(line)) {
       flush();
-      const [, alt, src] = line.match(IMAGE)!;
-      blocks.push({ type: "image", src, alt });
+      const [, alt, src, poster = ""] = line.match(IMAGE)!;
+      const id = youtubeId(src);
+      if (id) blocks.push({ type: "youtube", id, alt });
+      else if (isVideoFile(src))
+        blocks.push({ type: "video", src, poster, alt });
+      else blocks.push({ type: "image", src, alt });
     } else {
       paragraph.push(line);
     }
