@@ -2,8 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
-import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import {
+  collection,
+  onSnapshot,
+  orderBy,
+  query,
+  where,
+} from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { useSiteSettings } from "@/lib/firebase/useSiteSettings";
 import Reveal from "@/components/motion/Reveal";
@@ -20,7 +27,18 @@ export type NewsPost = {
   content?: string;
   image?: string;
   createdAt?: { toDate: () => Date } | Date | number | null;
+  /** Texto do blog: abre a página dele em vez da leitura na própria seção. */
+  blogSlug?: string;
 };
+
+const toTime = (value?: NewsPost["createdAt"]) =>
+  !value
+    ? 0
+    : typeof value === "number"
+      ? value
+      : value instanceof Date
+        ? value.getTime()
+        : (value.toDate?.().getTime() ?? 0);
 
 const safeImage = (image?: string) => {
   if (!image) return "";
@@ -50,7 +68,8 @@ const formatDate = (value?: NewsPost["createdAt"]) => {
 
 export default function NewsSection() {
   const { settings } = useSiteSettings();
-  const [posts, setPosts] = useState<NewsPost[]>([]);
+  const [news, setNews] = useState<NewsPost[]>([]);
+  const [blog, setBlog] = useState<NewsPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [reading, setReading] = useState<{
     id: string;
@@ -68,7 +87,7 @@ export default function NewsSection() {
     const unsub = onSnapshot(
       q,
       (snap) => {
-        setPosts(
+        setNews(
           snap.docs.map((doc) => ({
             id: doc.id,
             ...(doc.data() as Omit<NewsPost, "id">),
@@ -78,18 +97,51 @@ export default function NewsSection() {
       },
       () => setLoading(false)
     );
-    return () => unsub();
+    // Os textos publicados no blog também entram nas novidades.
+    const unsubBlog = onSnapshot(
+      query(collection(db, "blogPosts"), where("status", "==", "published")),
+      (snap) =>
+        setBlog(
+          snap.docs.map((doc) => {
+            const data = doc.data();
+            return {
+              id: `blog-${doc.id}`,
+              title: data.title ?? "",
+              excerpt: data.excerpt ?? "",
+              image: data.cover ?? "",
+              createdAt: data.publishedAt ?? data.createdAt ?? 0,
+              blogSlug: data.slug || doc.id,
+            };
+          })
+        ),
+      () => setBlog([])
+    );
+    return () => {
+      unsub();
+      unsubBlog();
+    };
   }, []);
 
+  const posts = useMemo(
+    () =>
+      [...news, ...blog].sort(
+        (a, b) => toTime(b.createdAt) - toTime(a.createdAt)
+      ),
+    [news, blog]
+  );
+  const readable = useMemo(
+    () => posts.filter((post) => !post.blogSlug),
+    [posts]
+  );
   const visiblePosts = useMemo(() => posts.slice(0, 6), [posts]);
 
   // Link compartilhado (/?noticia=id) abre a notícia direto.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("noticia");
-    if (id && posts.some((post) => post.id === id)) {
+    if (id && readable.some((post) => post.id === id)) {
       setReading({ id, origin: null });
     }
-  }, [posts]);
+  }, [readable]);
 
   useEffect(() => {
     const onPop = () => {
@@ -139,13 +191,15 @@ export default function NewsSection() {
     ...post,
     image: safeImage(post.image) || "/capa.png",
   });
+  const visibleNews = visiblePosts.filter((post) => !post.blogSlug);
   const index = reading
-    ? posts.findIndex((post) => post.id === reading.id)
+    ? readable.findIndex((post) => post.id === reading.id)
     : -1;
-  const current = index >= 0 ? posts[index] : null;
+  const current = index >= 0 ? readable[index] : null;
+  const at = current ? visibleNews.indexOf(current) : -1;
   const next =
-    index >= 0 && visiblePosts.length > 1
-      ? visiblePosts[(index + 1) % visiblePosts.length]
+    at >= 0 && visibleNews.length > 1
+      ? visibleNews[(at + 1) % visibleNews.length]
       : undefined;
 
   if (loading || visiblePosts.length === 0) {
@@ -172,25 +226,45 @@ export default function NewsSection() {
           <Reveal key={post.id}>
             <article className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
               <Tilt className={index % 2 ? "lg:order-2" : ""}>
-                <button
-                  type="button"
-                  aria-label={`Ler notícia: ${post.title}`}
-                  data-news-image
-                  onClick={(event) => open(post, event.currentTarget)}
-                  className="relative block aspect-[5/4] w-full overflow-hidden rounded-[2rem] bg-brand"
-                >
-                  <Image
-                    src={safeImage(post.image) || "/capa.png"}
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    unoptimized
-                  />
-                </button>
+                {post.blogSlug ? (
+                  <Link
+                    href={`/blog/${post.blogSlug}`}
+                    aria-label={`Ler no blog: ${post.title}`}
+                    className="relative block aspect-[5/4] w-full overflow-hidden rounded-[2rem] bg-brand"
+                  >
+                    <Image
+                      src={safeImage(post.image) || "/capa.png"}
+                      alt=""
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      unoptimized
+                    />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={`Ler notícia: ${post.title}`}
+                    data-news-image
+                    onClick={(event) => open(post, event.currentTarget)}
+                    className="relative block aspect-[5/4] w-full overflow-hidden rounded-[2rem] bg-brand"
+                  >
+                    <Image
+                      src={safeImage(post.image) || "/capa.png"}
+                      alt=""
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      unoptimized
+                    />
+                  </button>
+                )}
               </Tilt>
               <div>
-                <p className="text-ember">{formatDate(post.createdAt)}</p>
+                <p className="text-ember">
+                  {post.blogSlug ? "Blog · " : ""}
+                  {formatDate(post.createdAt)}
+                </p>
                 <h3 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-balance md:text-5xl">
                   {post.title}
                 </h3>
@@ -199,13 +273,22 @@ export default function NewsSection() {
                     {post.excerpt}
                   </p>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={(event) => open(post, event.currentTarget)}
-                  className="mt-8 rounded-full border border-white/30 px-7 py-3.5 font-bold transition-colors hover:border-ember hover:bg-ember hover:text-night"
-                >
-                  Ler notícia
-                </button>
+                {post.blogSlug ? (
+                  <Link
+                    href={`/blog/${post.blogSlug}`}
+                    className="mt-8 inline-block rounded-full border border-white/30 px-7 py-3.5 font-bold transition-colors hover:border-ember hover:bg-ember hover:text-night"
+                  >
+                    Ler no blog
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(event) => open(post, event.currentTarget)}
+                    className="mt-8 rounded-full border border-white/30 px-7 py-3.5 font-bold transition-colors hover:border-ember hover:bg-ember hover:text-night"
+                  >
+                    Ler notícia
+                  </button>
+                )}
               </div>
             </article>
           </Reveal>
