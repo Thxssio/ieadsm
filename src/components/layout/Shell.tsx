@@ -15,6 +15,8 @@ export default function Shell({ children }: { children: ReactNode }) {
     pathname.startsWith(prefix)
   );
   const isHome = pathname === "/";
+  // Páginas escuras que cuidam do próprio espaço embaixo do cabeçalho.
+  const isFullBleed = isHome || pathname === "/mensagem";
   const pageBackground =
     pathname.startsWith("/institucional") || pathname === "/congregacoes"
       ? "bg-white"
@@ -29,7 +31,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     );
   }
 
-  const contentSpacing = isHome ? "" : `pt-24 lg:pt-30 ${pageBackground}`;
+  const contentSpacing = isFullBleed ? "" : `pt-24 lg:pt-30 ${pageBackground}`;
 
   return (
     <>
