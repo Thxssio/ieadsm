@@ -41,14 +41,14 @@ function InlineText({ parts }: { parts: Inline[] }) {
 /** Texto do blog já formatado. Serve na página, no painel e na prévia. */
 export default function BlogContent({ text }: { text: string }) {
   return (
-    <div className="space-y-6 text-[1.075rem] leading-[1.85] md:text-[1.15rem] text-slate-700">
+    <div className="flow-root space-y-6 text-[1.075rem] leading-[1.85] md:text-[1.15rem] text-slate-700">
       {toBlocks(text).map((block, index) => {
         switch (block.type) {
           case "heading":
             return block.level === 2 ? (
               <h2
                 key={index}
-                className="pt-4 font-display text-2xl font-bold leading-tight text-slate-900 md:text-[1.75rem]"
+                className="clear-both pt-4 font-display text-2xl font-bold leading-tight text-slate-900 md:text-[1.75rem]"
               >
                 <InlineText parts={toInline(block.text)} />
               </h2>
@@ -64,7 +64,7 @@ export default function BlogContent({ text }: { text: string }) {
             return (
               <blockquote
                 key={index}
-                className="rounded-r-2xl border-l-4 border-ember bg-amber-50/60 py-4 pl-6 pr-5 font-serif text-[1.35rem] italic leading-snug text-slate-800"
+                className="flow-root rounded-r-2xl border-l-4 border-ember bg-amber-50/60 py-4 pl-6 pr-5 font-serif text-[1.35rem] italic leading-snug text-slate-800"
               >
                 {block.text.split("\n").map((line, lineIndex) => (
                   <p key={lineIndex}>
@@ -94,18 +94,27 @@ export default function BlogContent({ text }: { text: string }) {
           }
           case "image": {
             const src = safeImage(block.src);
+            // Legenda começando com "<" ou ">" põe a foto ao lado do texto.
+            const side = block.alt.match(/^[<>]/)?.[0];
+            const alt = side ? block.alt.slice(1).trim() : block.alt;
+            const layout =
+              side === "<"
+                ? "my-6 md:float-left md:mb-4 md:mr-7 md:mt-2 md:w-1/2"
+                : side === ">"
+                  ? "my-6 md:float-right md:mb-4 md:ml-7 md:mt-2 md:w-1/2"
+                  : "clear-both my-8";
             return src ? (
-              <figure key={index} className="my-8">
+              <figure key={index} className={layout}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={src}
-                  alt={block.alt}
+                  alt={alt}
                   loading="lazy"
                   className="w-full rounded-2xl"
                 />
-                {block.alt ? (
-                  <figcaption className="mt-2 text-center text-sm text-slate-500">
-                    {block.alt}
+                {alt ? (
+                  <figcaption className="mt-2 text-center text-sm leading-snug text-slate-500">
+                    {alt}
                   </figcaption>
                 ) : null}
               </figure>
@@ -152,7 +161,7 @@ export default function BlogContent({ text }: { text: string }) {
             return (
               <hr
                 key={index}
-                className="mx-auto my-10 w-24 border-t-2 border-slate-200"
+                className="clear-both mx-auto my-10 w-24 border-t-2 border-slate-200"
               />
             );
           default:
