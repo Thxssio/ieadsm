@@ -8,10 +8,16 @@ const main = "adsantamariars.com.br";
 const blog = `blog.${main}`;
 const blogOrigin = `https://${blog}`;
 
+// Simula o cabeçalho Host interno do Cloud Run e o domínio original do Firebase.
+const forwarded = process.env.BLOG_TEST_FORWARDED === "1";
+const chain = process.env.BLOG_TEST_HOST_CHAIN === "1";
+
 function request(host, path, method = "GET") {
   return new Promise((resolve, reject) => {
     const req = http.request(
-      { hostname: "127.0.0.1", port, path, method, headers: { Host: host } },
+      { hostname: "127.0.0.1", port, path, method, headers: forwarded
+          ? { Host: "backend.example.run.app", "X-Forwarded-Host": chain ? `ignored.example, ${host}` : host }
+          : { Host: host } },
       (res) => {
         let body = "";
         res.setEncoding("utf8");
@@ -78,4 +84,5 @@ assert.equal((await request(blog, "/icon.png")).status, 200);
 assert.equal((await request(main, "/admin/blog")).status, 200);
 assert.equal((await request(blog, "/slug-inexistente-teste")).status, 404);
 
+console.log(`Modo: ${forwarded ? "X-Forwarded-Host" : "Host"}${chain ? " (cadeia)" : ""}`);
 console.log("OK: roteamento, redirecionamentos, metadados, sitemap, robots e painel.");
