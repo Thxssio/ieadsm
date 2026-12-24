@@ -1,3 +1,26 @@
+// O Firebase App Hosting encaminha o domínio visitado em X-Forwarded-Host.
+// Considere apenas a última entrada (em uma cadeia de proxies) e use Host
+// como fallback quando não houver X-Forwarded-Host.
+function forHost(host, rule) {
+  return [
+    {
+      ...rule,
+      has: [
+        {
+          type: "header",
+          key: "x-forwarded-host",
+          value: `(?:[^,]+,\\s*)*${host}(?::\\d+)?\\s*`,
+        },
+      ],
+    },
+    {
+      ...rule,
+      has: [{ type: "host", value: host }],
+      missing: [{ type: "header", key: "x-forwarded-host" }],
+    },
+  ];
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -20,44 +43,37 @@ const nextConfig = {
     };
     return [
       // Preserva os links antigos e envia diretamente ao novo domínio (inclusive www).
-      {
+      ...forHost("(?:www\\.)?adsantamariars\\.com\\.br", {
         source: "/blog/:path*",
-        has: [{ type: "host", value: "(?:www\\.)?adsantamariars\\.com\\.br" }],
         destination: "https://blog.adsantamariars.com.br/:path*",
         permanent: true,
-      },
+      }),
       ...Object.entries(tabs).map(([tab, destination]) => ({
         source: "/institucional",
         has: [{ type: "query", key: "tab", value: tab }],
         destination,
         permanent: true,
       })),
-      {
+      ...forHost("www\\.adsantamariars\\.com\\.br", {
         source: "/:path*",
-        has: [
-          {
-            type: "host",
-            value: "www.adsantamariars.com.br",
-          },
-        ],
         destination: "https://adsantamariars.com.br/:path*",
         permanent: true,
-      },
+      }),
     ];
   },
   async rewrites() {
-    const blogHost = [{ type: "host", value: "blog\\.adsantamariars\\.com\\.br" }];
+    const blogHost = "blog\\.adsantamariars\\.com\\.br";
     return {
       beforeFiles: [
         // Os endereços públicos são curtos; as páginas usam as rotas originais.
-        { source: "/categoria/:slug([a-z0-9-]+)", has: blogHost, destination: "/blog/categoria/:slug" },
+        { source: "/categoria/:slug([a-z0-9-]+)", destination: "/blog/categoria/:slug" },
         // Não reescreve a rota de imagem social ou os arquivos estáticos.
-        { source: "/:slug((?!opengraph-image$)[a-z0-9-]+)", has: blogHost, destination: "/blog/:slug" },
+        { source: "/:slug((?!opengraph-image$)[a-z0-9-]+)", destination: "/blog/:slug" },
         // A raiz precisa vir depois do slug, para não reescrever /blog novamente.
-        { source: "/", has: blogHost, destination: "/blog" },
-        { source: "/sitemap.xml", has: blogHost, destination: "/blog/sitemap.xml" },
-        { source: "/robots.txt", has: blogHost, destination: "/blog/robots.txt" },
-      ],
+        { source: "/", destination: "/blog" },
+        { source: "/sitemap.xml", destination: "/blog/sitemap.xml" },
+        { source: "/robots.txt", destination: "/blog/robots.txt" },
+      ].flatMap((rule) => forHost(blogHost, rule)),
       afterFiles: [],
       fallback: [],
     };
