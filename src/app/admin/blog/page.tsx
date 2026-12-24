@@ -1,5 +1,7 @@
 "use client";
 
+import { blogHref } from "@/lib/blog/urls";
+
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -184,7 +186,7 @@ export default function AdminBlogPage() {
         icon={<NotebookPen className="h-6 w-6" />}
         right={
           <Link
-            href="/blog"
+            href={blogHref()}
             target="_blank"
             className="inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-900"
           >
@@ -311,7 +313,7 @@ export default function AdminBlogPage() {
                   </div>
                   {post.status === "published" && post.slug ? (
                     <Link
-                      href={`/blog/${post.slug}`}
+                      href={blogHref(`/${post.slug}`)}
                       target="_blank"
                       aria-label={`Ver "${post.title}" no site`}
                       className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center self-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-blue-700"
@@ -392,11 +394,11 @@ export default function AdminBlogPage() {
               <li>
                 Qualquer pessoa pode enviar um texto em{" "}
                 <Link
-                  href="/blog/enviar"
+                  href={blogHref("/enviar")}
                   target="_blank"
                   className="font-semibold text-blue-700 underline"
                 >
-                  /blog/enviar
+                  blog.adsantamariars.com.br/enviar
                 </Link>
                 . Ele chega em <strong>Para revisar</strong> e só aparece no
                 site depois de aprovado.

@@ -1,5 +1,7 @@
 "use client";
 
+import { blogHref } from "@/lib/blog/urls";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -364,7 +366,7 @@ export default function AdminBlogEditor() {
               placeholder="Título do texto"
             />
             <div className="mt-2 flex items-center gap-1 text-xs text-slate-500">
-              <span className="shrink-0">adsantamariars.com.br/blog/</span>
+              <span className="shrink-0">blog.adsantamariars.com.br/</span>
               <label htmlFor="p-slug" className="sr-only">
                 Endereço do texto
               </label>
@@ -383,7 +385,7 @@ export default function AdminBlogEditor() {
             </div>
             {slug !== (form.slug || slugify(form.title)) && form.title ? (
               <p className="mt-1 text-xs text-amber-700">
-                Já existe um texto com esse endereço. Vai ficar: /blog/{slug}
+                Já existe um texto com esse endereço. Vai ficar: /{slug}
               </p>
             ) : null}
           </div>
@@ -520,7 +522,7 @@ export default function AdminBlogEditor() {
                   Tirar do ar
                 </button>
                 <Link
-                  href={`/blog/${post?.slug}`}
+                  href={blogHref(`/${post?.slug}`)}
                   target="_blank"
                   className={`${button} text-blue-700 hover:bg-blue-50`}
                 >

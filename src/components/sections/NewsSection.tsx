@@ -1,5 +1,7 @@
 "use client";
 
+import { blogHref } from "@/lib/blog/urls";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -228,7 +230,7 @@ export default function NewsSection() {
               <Tilt className={index % 2 ? "lg:order-2" : ""}>
                 {post.blogSlug ? (
                   <Link
-                    href={`/blog/${post.blogSlug}`}
+                    href={blogHref(`/${post.blogSlug}`)}
                     aria-label={`Ler no blog: ${post.title}`}
                     className="relative block aspect-[5/4] w-full overflow-hidden rounded-[2rem] bg-brand"
                   >
@@ -275,7 +277,7 @@ export default function NewsSection() {
                 ) : null}
                 {post.blogSlug ? (
                   <Link
-                    href={`/blog/${post.blogSlug}`}
+                    href={blogHref(`/${post.blogSlug}`)}
                     className="mt-8 inline-block rounded-full border border-white/30 px-7 py-3.5 font-bold transition-colors hover:border-ember hover:bg-ember hover:text-night"
                   >
                     Ler no blog

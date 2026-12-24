@@ -1,5 +1,7 @@
 "use client";
 
+import { blogHref } from "@/lib/blog/urls";
+
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CheckCircle2, ImagePlus, Loader2, Send, X } from "lucide-react";
@@ -158,7 +160,7 @@ export default function SubmitPostForm({
           blog com o seu nome. Podemos entrar em contato pelo e-mail informado.
         </p>
         <Link
-          href="/blog"
+          href={blogHref()}
           className="mt-8 inline-flex rounded-full bg-brand px-6 py-3 font-bold text-white transition hover:bg-blue-900"
         >
           Voltar ao blog

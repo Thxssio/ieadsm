@@ -1,3 +1,4 @@
+import { blogUrl } from "@/lib/blog/urls";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BlogHero from "@/components/blog/BlogHero";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     title: `${category.name} | Blog`,
     description: `Textos de ${category.name.toLowerCase()} no blog da Assembleia de Deus em Santa Maria - RS.`,
-    path: `/blog/categoria/${category.id}`,
+    path: blogUrl(`/categoria/${category.id}`),
   });
 }
 
@@ -42,8 +43,8 @@ export default async function CategoryPage({ params }: Props) {
     <main className="bg-slate-50 pb-24">
       <BreadcrumbSchema
         items={[
-          ["Blog", "/blog"],
-          [category.name, `/blog/categoria/${category.id}`],
+          ["Blog", blogUrl()],
+          [category.name, blogUrl(`/categoria/${category.id}`)],
         ]}
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
