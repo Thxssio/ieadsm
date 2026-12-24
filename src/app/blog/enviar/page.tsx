@@ -1,3 +1,4 @@
+import { blogHref, blogUrl } from "@/lib/blog/urls";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import SubmitPostForm from "@/components/blog/SubmitPostForm";
@@ -11,7 +12,7 @@ export const metadata = pageMetadata({
   title: "Escreva para o blog",
   description:
     "Envie um devocional, estudo, testemunho ou reflexão para o blog da Assembleia de Deus em Santa Maria - RS. A equipe do blog revisa antes de publicar.",
-  path: "/blog/enviar",
+  path: blogUrl("/enviar"),
 });
 
 export default async function SubmitPage() {
@@ -20,13 +21,13 @@ export default async function SubmitPage() {
     <main className="bg-slate-50 pb-24">
       <BreadcrumbSchema
         items={[
-          ["Blog", "/blog"],
-          ["Escreva para o blog", "/blog/enviar"],
+          ["Blog", blogUrl()],
+          ["Escreva para o blog", blogUrl("/enviar")],
         ]}
       />
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <Link
-          href="/blog"
+          href={blogHref()}
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-700"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />

@@ -1,5 +1,7 @@
 "use client";
 
+import { SITE_URL } from "@/lib/seo";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Department, ServiceTime } from "@/data/site";
@@ -296,7 +298,7 @@ export function Answer({
             {settings.officeTitle}
           </strong>
           <Office settings={settings} />
-          <Link href="/contato" className={linkClass}>
+          <Link href={process.env.NODE_ENV === "development" ? "/contato" : `${SITE_URL}/contato`} className={linkClass}>
             Ver todos os contatos
           </Link>
         </>

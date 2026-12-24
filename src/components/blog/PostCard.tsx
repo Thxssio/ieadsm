@@ -1,3 +1,4 @@
+import { blogHref } from "@/lib/blog/urls";
 import Link from "next/link";
 import { Clock, ImageOff } from "lucide-react";
 import { longDate, readingMinutes, safeImage } from "@/lib/blog/text";
@@ -116,7 +117,7 @@ export default function PostCard({
           }`}
         >
           <Link
-            href={`/blog/${post.slug}`}
+            href={blogHref(`/${post.slug}`)}
             className="after:absolute after:inset-0 focus-visible:outline-none"
           >
             {post.title}

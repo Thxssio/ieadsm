@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import HelpBot from "@/components/help/HelpBot";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -11,14 +11,15 @@ const HIDE_SHELL_PREFIXES = ["/links", "/linktree"];
 
 export default function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "";
-  const hideShell = HIDE_SHELL_PREFIXES.some((prefix) =>
+  const isBlog = useSelectedLayoutSegment() === "blog";
+  const hideShell = !isBlog && HIDE_SHELL_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
   );
-  const isHome = pathname === "/";
+  const isHome = !isBlog && pathname === "/";
   // Páginas escuras que cuidam do próprio espaço embaixo do cabeçalho.
-  const isFullBleed = isHome || pathname === "/mensagem";
+  const isFullBleed = isHome || (!isBlog && pathname === "/mensagem");
   const pageBackground =
-    pathname.startsWith("/institucional") || pathname === "/congregacoes"
+    !isBlog && (pathname.startsWith("/institucional") || pathname === "/congregacoes")
       ? "bg-white"
       : "bg-slate-50";
 
@@ -36,9 +37,9 @@ export default function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <ForcePasswordChangeModal />
-      <Header />
+      <Header isBlog={isBlog} />
       <div className={contentSpacing}>{children}</div>
-      <Footer />
+      <Footer isBlog={isBlog} />
       <HelpBot />
     </>
   );

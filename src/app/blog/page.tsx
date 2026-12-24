@@ -1,3 +1,4 @@
+import { blogUrl } from "@/lib/blog/urls";
 import BlogHero from "@/components/blog/BlogHero";
 import BlogList from "@/components/blog/BlogList";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
@@ -10,7 +11,7 @@ export const metadata = pageMetadata({
   title: "Blog",
   description:
     "Devocionais, estudos bíblicos, testemunhos e textos para a família e os jovens, escritos pela Assembleia de Deus em Santa Maria - RS.",
-  path: "/blog",
+  path: blogUrl(),
 });
 
 export default async function BlogPage() {
@@ -20,7 +21,7 @@ export default async function BlogPage() {
   ]);
   return (
     <main className="bg-slate-50 pb-24">
-      <BreadcrumbSchema items={[["Blog", "/blog"]]} />
+      <BreadcrumbSchema items={[["Blog", blogUrl()]]} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <BlogHero
           title="Palavra para o dia a dia"

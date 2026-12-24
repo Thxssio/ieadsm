@@ -1,3 +1,4 @@
+import { blogHref } from "@/lib/blog/urls";
 import Link from "next/link";
 import { PenLine } from "lucide-react";
 import type { BlogCategory } from "@/lib/blog/types";
@@ -34,7 +35,7 @@ export default function BlogHero({
           <p className="mt-4 text-lg text-slate-600">{description}</p>
         </div>
         <Link
-          href="/blog/enviar"
+          href={blogHref("/enviar")}
           className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-ember px-5 py-3 font-bold text-night shadow-lg shadow-amber-500/20 transition hover:brightness-105 md:self-auto"
         >
           <PenLine className="h-4 w-4" aria-hidden="true" />
@@ -47,7 +48,7 @@ export default function BlogHero({
         className="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
       >
         <Link
-          href="/blog"
+          href={blogHref()}
           className={chip(!active)}
           aria-current={!active ? "page" : undefined}
         >
@@ -56,7 +57,7 @@ export default function BlogHero({
         {categories.map((category) => (
           <Link
             key={category.id}
-            href={`/blog/categoria/${category.id}`}
+            href={blogHref(`/categoria/${category.id}`)}
             className={chip(active === category.id)}
             aria-current={active === category.id ? "page" : undefined}
           >

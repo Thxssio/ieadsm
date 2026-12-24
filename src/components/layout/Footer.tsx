@@ -1,5 +1,8 @@
 "use client";
 
+import { blogHref } from "@/lib/blog/urls";
+import { SITE_URL } from "@/lib/seo";
+
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
 import { Facebook, Instagram, Youtube } from "lucide-react";
@@ -22,7 +25,7 @@ const LINKS = [
   { label: "Carteirinha", href: "/carteirinha" },
 ];
 
-export default function Footer() {
+export default function Footer({ isBlog = false }: { isBlog?: boolean }) {
   const { settings } = useSiteSettings();
   const { times } = useServiceTimes();
   const templeRef = useRef<HTMLDivElement>(null);
@@ -93,7 +96,7 @@ export default function Footer() {
               {LINKS.map(({ label, href }) => (
                 <li key={href}>
                   <Link
-                    href={href}
+                    href={href === "/blog" ? blogHref() : isBlog && process.env.NODE_ENV !== "development" ? `${SITE_URL}${href}` : href}
                     className="transition-colors hover:text-ember"
                   >
                     {label}

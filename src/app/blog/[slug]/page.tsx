@@ -1,3 +1,4 @@
+import { blogHref, blogUrl } from "@/lib/blog/urls";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) return {};
-  const path = `/blog/${post.slug}`;
+  const path = blogUrl(`/${post.slug}`);
   const image = absolute(safeImage(post.cover) || BLOG_COVER_FALLBACK);
   return {
     title: post.title,
@@ -76,7 +77,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const category = categories.find((item) => item.id === post.categoryId);
-  const url = `${SITE_URL}/blog/${post.slug}`;
+  const url = blogUrl(`/${post.slug}`);
   const others = posts.filter((item) => item.id !== post.id);
   const related = [
     ...others.filter((item) => item.categoryId === post.categoryId),
@@ -112,8 +113,8 @@ export default async function BlogPostPage({ params }: Props) {
     <main className="bg-slate-50 pb-24">
       <BreadcrumbSchema
         items={[
-          ["Blog", "/blog"],
-          [post.title, `/blog/${post.slug}`],
+          ["Blog", blogUrl()],
+          [post.title, blogUrl(`/${post.slug}`)],
         ]}
       />
       <script
@@ -126,7 +127,7 @@ export default async function BlogPostPage({ params }: Props) {
       <article>
         <header className="mx-auto max-w-4xl px-4 sm:px-6">
           <Link
-            href="/blog"
+            href={blogHref()}
             className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-700"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -134,7 +135,7 @@ export default async function BlogPostPage({ params }: Props) {
           </Link>
           {category ? (
             <Link
-              href={`/blog/categoria/${category.id}`}
+              href={blogHref(`/categoria/${category.id}`)}
               className="mt-6 block text-sm font-bold uppercase tracking-[0.18em] text-blue-700"
             >
               {category.name}
@@ -195,7 +196,7 @@ export default async function BlogPostPage({ params }: Props) {
                 </p>
               </div>
               <Link
-                href="/blog/enviar"
+                href={blogHref("/enviar")}
                 className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-ember px-5 py-3 font-bold text-night transition hover:brightness-105 sm:self-auto"
               >
                 <PenLine className="h-4 w-4" aria-hidden="true" />

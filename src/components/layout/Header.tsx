@@ -1,5 +1,8 @@
 "use client";
 
+import { blogHref } from "@/lib/blog/urls";
+import { SITE_URL } from "@/lib/seo";
+
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -55,7 +58,7 @@ function LoginFromUrl({ onLogin }: { onLogin: () => void }) {
   return null;
 }
 
-export default function Header() {
+export default function Header({ isBlog = false }: { isBlog?: boolean }) {
   const pathname = usePathname() || "";
   const router = useRouter();
   const headerRef = useRef<HTMLElement | null>(null);
@@ -65,12 +68,14 @@ export default function Header() {
   const [menuMaxHeight, setMenuMaxHeight] = useState<number | null>(null);
   const { isStaff, logout } = useAuth();
 
-  const isHome = pathname === "/";
+  const isHome = !isBlog && pathname === "/";
+  const isHostedBlog = isBlog && process.env.NODE_ENV !== "development";
+  const navHref = (href: string) => href === "/blog" ? blogHref() : isHostedBlog ? `${SITE_URL}${href}` : href;
   const isInstitutional =
-    pathname.startsWith("/institucional") || pathname === "/congregacoes";
+    !isBlog && (pathname.startsWith("/institucional") || pathname === "/congregacoes");
   // A home e a /mensagem são escuras do início ao fim: o cabeçalho nunca fica
   // branco nelas.
-  const isSolid = !isHome && pathname !== "/mensagem";
+  const isSolid = isBlog || (!isHome && pathname !== "/mensagem");
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -118,9 +123,13 @@ export default function Header() {
   }, []);
 
   const openLogin = useCallback(() => {
+    if (isHostedBlog) {
+      window.location.assign(`${SITE_URL}/?login=1`);
+      return;
+    }
     setIsLoginOpen(true);
     setIsMenuOpen(false);
-  }, []);
+  }, [isHostedBlog]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -157,14 +166,15 @@ export default function Header() {
   const handleLogout = async () => {
     await logout();
     setIsMenuOpen(false);
-    router.push("/");
+    if (isHostedBlog) window.location.assign(SITE_URL);
+    else router.push("/");
   };
 
   const simpleLink = (label: string, href: string) => (
     <Link
-      href={href}
+      href={navHref(href)}
       className={`${baseLinkClasses} ${linkTone} ${
-        isSolid && pathname.startsWith(href) ? "text-blue-700" : ""
+        isSolid && !isBlog && pathname.startsWith(href) ? "text-blue-700" : ""
       }`}
     >
       <span className="relative z-10">{label}</span>
@@ -182,7 +192,7 @@ export default function Header() {
   ) => (
     <div className="group/menu relative">
       <Link
-        href={href}
+        href={navHref(href)}
         className={`${baseLinkClasses} block ${linkTone} ${
           active && isSolid ? "text-blue-700 bg-blue-50" : ""
         }`}
@@ -204,7 +214,7 @@ export default function Header() {
           {items.map((item) => (
             <li key={item.href}>
               <Link
-                href={item.href}
+                href={navHref(item.href)}
                 // O foco manteria o menu aberto na página seguinte.
                 onClick={(event) => event.currentTarget.blur()}
                 className={`block rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${mobileLinkText} ${mobileLinkHover}`}
@@ -234,7 +244,7 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 lg:h-18 items-center justify-between xl:grid xl:grid-cols-[auto_1fr_auto] xl:gap-6">
           <Link
-            href="/"
+            href={navHref("/")}
             className="flex items-center gap-3 cursor-pointer flex-shrink-0"
             onClick={() => setIsMenuOpen(false)}
           >
@@ -259,7 +269,7 @@ export default function Header() {
               "Novidades",
               "/blog",
               newsLinks,
-              pathname.startsWith("/blog") || pathname === "/eventos"
+              isBlog || pathname === "/eventos"
             )}
             {simpleLink("Contato", "/contato")}
             {simpleLink("Contribua", "/contribua")}
@@ -270,7 +280,7 @@ export default function Header() {
               {isStaff ? (
                 <>
                   <Link
-                    href="/admin"
+                    href={navHref("/admin")}
                     className={`px-5 py-2 rounded-full text-sm font-bold transition-all shadow-lg hover:shadow-xl flex items-center gap-2 transform hover:-translate-y-0.5 ${
                       isSolid
                         ? "bg-green-600 hover:bg-green-700 text-white"
@@ -296,7 +306,7 @@ export default function Header() {
               ) : (
                 <>
                   <Link
-                    href="/carteirinha"
+                    href={navHref("/carteirinha")}
                     className={`px-5 py-2 rounded-full text-sm font-bold transition-all border flex items-center gap-2 ${
                       isSolid
                         ? "border-slate-200 text-slate-700 hover:bg-slate-50"
@@ -307,7 +317,7 @@ export default function Header() {
                   </Link>
                   <button
                     type="button"
-                    onClick={() => setIsLoginOpen(true)}
+                    onClick={openLogin}
                     aria-label="Acesso da equipe"
                     title="Acesso da equipe"
                     className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
@@ -354,14 +364,14 @@ export default function Header() {
             }}
           >
             <Link
-              href="/"
+              href={navHref("/")}
               onClick={() => setIsMenuOpen(false)}
               className={`block w-full text-left px-4 py-3 text-base font-bold rounded-xl transition-colors border-b ${mobileLinkText} ${mobileLinkHover} ${mobileBorder}`}
             >
               Início
             </Link>
             <Link
-              href="/institucional"
+              href={navHref("/institucional")}
               onClick={() => setIsMenuOpen(false)}
               className={`block w-full text-left px-4 py-3 text-base font-bold rounded-xl transition-colors border-b ${mobileLinkText} ${mobileLinkHover} ${mobileBorder}`}
             >
@@ -370,7 +380,7 @@ export default function Header() {
             {institutionalLinks.slice(1).map((item) => (
               <Link
                 key={item.href}
-                href={item.href}
+                href={navHref(item.href)}
                 onClick={() => setIsMenuOpen(false)}
                 className={`block w-full rounded-xl py-2.5 pl-8 pr-4 text-left text-base font-semibold transition-colors ${mobileLinkText} ${mobileLinkHover}`}
               >
@@ -381,7 +391,7 @@ export default function Header() {
               (item) => (
                 <Link
                   key={item.label}
-                  href={item.href}
+                  href={navHref(item.href)}
                   onClick={() => setIsMenuOpen(false)}
                   className={`block w-full text-left px-4 py-3 text-base font-bold rounded-xl transition-colors border-b last:border-0 ${mobileLinkText} ${mobileLinkHover} ${mobileBorder}`}
                 >
@@ -393,7 +403,7 @@ export default function Header() {
               {isStaff ? (
                 <div className="space-y-3">
                   <Link
-                    href="/admin"
+                    href={navHref("/admin")}
                     onClick={() => setIsMenuOpen(false)}
                     className={`w-full px-5 py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-md text-lg ${
                       isSolid
@@ -420,7 +430,7 @@ export default function Header() {
               ) : (
                 <div className="space-y-3">
                   <Link
-                    href="/carteirinha"
+                    href={navHref("/carteirinha")}
                     onClick={() => setIsMenuOpen(false)}
                     className={`w-full px-5 py-4 rounded-xl font-bold flex items-center justify-center gap-2 text-lg border ${
                       isSolid
@@ -432,10 +442,7 @@ export default function Header() {
                   </Link>
                   <button
                     type="button"
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      setIsLoginOpen(true);
-                    }}
+                    onClick={openLogin}
                     className={`w-full px-5 py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-md text-lg ${
                       isSolid
                         ? "bg-blue-600 hover:bg-blue-700 text-white"

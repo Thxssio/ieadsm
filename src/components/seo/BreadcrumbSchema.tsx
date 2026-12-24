@@ -13,7 +13,7 @@ export default function BreadcrumbSchema({
       "@type": "ListItem",
       position: index + 1,
       name,
-      item: `${SITE_URL}${path}`,
+      item: new URL(path || "/", SITE_URL).href,
     })),
   };
   return (
